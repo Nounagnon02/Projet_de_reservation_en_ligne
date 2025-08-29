@@ -25,6 +25,16 @@ Route::post('/rooms/register', [RoomsController::class, 'registerRoom']);
 //rooms
 Route::prefix('/rooms')->group(function () {
     Route::get('/', [RoomsController::class, 'index']);
+    Route::get('/available', [RoomsController::class, 'getAvailableRooms']);
+    Route::get('/busy', [RoomsController::class, 'getBusyRooms']);
+    Route::get('/booked', [RoomsController::class, 'getBookedRooms']);
+    Route::get('/maintenace', [RoomsController::class, 'getMaintenanceRooms']);
+
+    Route::get('/count', [RoomsController::class, 'countRooms']);
+    Route::get('/available/count', [RoomsController::class, 'countAvailableRooms']);
+    Route::get('/busy/count', [RoomsController::class, 'countBusyRooms']);
+    Route::get('/booked/count', [RoomsController::class, 'countBookedRooms']);
+    Route::get('/maintenance/count', [RoomsController::class, 'countMaintenanceRooms']);
     Route::get('/{id}', [RoomsController::class, 'getRoomById']);
     Route::put('/{id}', [RoomsController::class, 'updateRoom']);
     Route::delete('/{id}', [RoomsController::class, 'deleteRoom']);

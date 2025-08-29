@@ -11,72 +11,6 @@ use Illuminate\Http\Request;
 
 class RoomsController extends Controller
 {
-
-
-    /*public function registerRoom(Request $request)
-    {
-        try {
-            // Validate the request data
-            $validatedData = $request->validate([
-                'room_name' => 'required|string|max:255',
-                'room_number' => 'required|integer|unique:rooms,room_number',
-                'room_availability' => 'required|string|in:disponible,occupée,réservée,maintenance',
-                'room_type' => 'required|string|max:255',
-                'room_price' => 'required|numeric|min:0',
-                'room_description' => 'nullable|string|max:1000',
-                'room_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:5120',
-                'room_capacity' => 'required|integer|min:1',
-            ]);
-
-            $room = new \App\Models\room();
-            $room->fill($request->except('room_image'));
-
-            // Handle image upload
-            if ($request->hasFile('room_image')) {
-                $file = $request->file('room_image');
-
-                // Vérifier que le fichier est valide
-                if ($file->isValid()) {
-                    // Générer un nom unique pour le fichier
-                    $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-
-                    // Stocker le fichier
-                    $path = $request->file('room_image')->store('rooms', 'public');
-                    $room->room_image = $path;
-                } else {
-                    return response()->json([
-                        'message' => 'The room image failed to upload.',
-                        'errors' => ['room_image' => ['Invalid file uploaded.']]
-                    ], 422);
-                }
-            }
-
-            $room->save();
-
-            return response()->json([
-                'message' => 'Room registered successfully',
-                'room' => $room
-            ], 201);
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
-        } catch (\Exception $e) {
-            Log::error('Room registration error: ' . $e->getMessage());
-
-            return response()->json([
-                'message' => 'An error occurred during room registration.',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }*/
-
-
-
-
-
     public function registerRoom(Request $request)
     {
         try {
@@ -91,7 +25,7 @@ class RoomsController extends Controller
                 'room_name' => 'required|string|min:2|unique:rooms,room_name',
                 'room_number' => 'required|string|max:4|unique:rooms,room_number',
                 'room_capacity' => 'required|integer|min:1|max:99',
-                'room_availability' => 'required|string|in:disponible,occupé',
+                'room_availability' => 'required|string|in:disponible,occupée,réservée,maintenance',
                 'room_type' => 'required|string',
                 'room_price' => 'required|numeric|min:0',
                 'room_description' => 'nullable|string|max:1000',
@@ -105,19 +39,37 @@ class RoomsController extends Controller
             }
 
             // Traitement de l'image
-            $file = $request->file('room_image');
-            $filename = time() . '_' . Str::slug($request->room_name)
-                    . '.' . $file->getClientOriginalExtension();
+            if ($request->hasFile('room_image')) {
+                $file = $request->file('room_image');
 
-            // Upload du fichier
-            $path = $file->storeAs('room-images', $filename, 'public');
+                // Vérifier que le fichier est valide
+                if ($file->isValid()) {
+                    $filename = time() . '_' . Str::slug($request->room_name)
+                            . '.' . $file->getClientOriginalExtension();
 
-            if (!Storage::disk('public')->exists($path)) {
-                throw new \Exception('L\'enregistrement du fichier a échoué');
+                    // Upload du fichier
+                    $path = $file->storeAs('room-images', $filename, 'public');
+
+                    if (!Storage::disk('public')->exists($path)) {
+                        throw new \Exception('L\'enregistrement du fichier a échoué');
+                    }
+
+                    // Ajout du chemin de l'image aux données validées
+                    $validated['room_image'] = $path;
+                } else {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Erreur de validation',
+                        'errors' => ['room_image' => ['Le fichier image n\'est pas valide']]
+                    ], 422);
+                }
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur de validation',
+                    'errors' => ['room_image' => ['Aucun fichier image fourni']]
+                ], 422);
             }
-
-            // Ajout du chemin de l'image aux données validées
-            $validated['room_image'] = $path;
 
             // Création de la chambre
             $room = room::create($validated);
@@ -153,16 +105,63 @@ class RoomsController extends Controller
     // Method to update room details
     public function updateRoom(Request $request, $id)
     {
-        // Validate the request data
-        $request->validate([
-            'room_name' => 'sometimes|required|string|max:255',
-            'room_number' => 'sometimes|required|integer|unique:rooms,room_number,' . $id,
-            'room_availability' => 'sometimes|required|boolean',
-            'room_type' => 'sometimes|required|string|max:255',
-            'room_price' => 'sometimes|required|numeric|min:0',
-            'room_description' => 'sometimes|nullable|string|max:1000',
-            'room_image' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-        ]);
+        try {
+            $room = room::find($id);
+            if (!$room) {
+                return response()->json(['success' => false, 'message' => 'Room not found'], 404);
+            }
+
+            // Validate the request data
+            $validated = $request->validate([
+                'room_name' => 'sometimes|required|string|max:255|unique:rooms,room_name,' . $id,
+                'room_number' => 'sometimes|required|string|max:4|unique:rooms,room_number,' . $id,
+                'room_availability' => 'sometimes|required|string|in:disponible,occupée,réservée,maintenance',
+                'room_type' => 'sometimes|required|string|max:255',
+                'room_price' => 'sometimes|required|numeric|min:0',
+                'room_description' => 'sometimes|nullable|string|max:1000',
+                'room_image' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,gif,svg|max:5120',
+                'room_capacity' => 'sometimes|required|integer|min:1|max:99',
+            ]);
+
+            // Handle image upload if provided
+            if ($request->hasFile('room_image')) {
+                $file = $request->file('room_image');
+
+                if ($file->isValid()) {
+                    // Delete old image if exists
+                    if ($room->room_image && Storage::disk('public')->exists($room->room_image)) {
+                        Storage::disk('public')->delete($room->room_image);
+                    }
+
+                    $filename = time() . '_' . Str::slug($request->room_name ?? $room->room_name)
+                            . '.' . $file->getClientOriginalExtension();
+
+                    $path = $file->storeAs('room-images', $filename, 'public');
+                    $validated['room_image'] = $path;
+                }
+            }
+
+            $room->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Room updated successfully',
+                'data' => $room
+            ], 200);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Room update error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred during room update.'
+            ], 500);
+        }
     }
 
     //Grouper les chambres par type
@@ -175,37 +174,122 @@ class RoomsController extends Controller
     // Method to delete a room
     public function deleteRoom($id)
     {
-        $room = \App\Models\room::find($id);
-        if (!$room) {
-            return response()->json(['message' => 'Room not found'], 404);
-        }else{
+        try {
+            $room = \App\Models\room::find($id);
+            if (!$room) {
+                return response()->json(['success' => false, 'message' => 'Room not found'], 404);
+            }
+
+            // Delete associated image if exists
+            if ($room->room_image && Storage::disk('public')->exists($room->room_image)) {
+                Storage::disk('public')->delete($room->room_image);
+            }
+
             $room->delete();
-            return response()->json(['message' => 'Room deleted successfully'], 200);
+            return response()->json([
+                'success' => true,
+                'message' => 'Room deleted successfully'
+            ], 200);
+
+        } catch (\Exception $e) {
+            Log::error('Room deletion error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred during room deletion.'
+            ], 500);
         }
     }
 
     // Method to get all rooms
     public function index()
     {
-        $rooms = \App\Models\room::all();
-        return response()->json($rooms);
+        try {
+            $rooms = \App\Models\room::all()->map(function($room) {
+                if ($room->room_image) {
+                    $room->image_url = asset('storage/' . $room->room_image);
+                }
+                return $room;
+            });
+            return response()->json($rooms);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error fetching rooms'], 500);
+        }
     }
 
+    public function countRooms()
+    {
+        $bookedRooms = \App\Models\room::count();
+        $busyRooms = \App\Models\room::where('room_availability', 'occupée')->count();
+        $tauxbusy = $busyRooms > 0 ? round(($busyRooms / $bookedRooms) * 100, 2) : 0;
+        return response()->json(['total' => $bookedRooms, 'occupied' => $busyRooms, 'taux' => $tauxbusy]);
+        
+    }
     // methode to get a room by availability
     public function getAvailableRooms()
     {
-        $availableRooms = \App\Models\room::where('room_availability', true)->get();
+        $availableRooms = \App\Models\room::where('room_availability', 'disponible')->get();
         return response()->json($availableRooms);
     }
 
+    public function countAvailableRooms()
+    {
+        $availableRooms = \App\Models\room::where('room_availability', 'disponible')->count();
+        return response()->json($availableRooms);
+    }
+
+    public function getBusyRooms()
+    {
+        $busyRooms = \App\Models\room::where('room_availability', 'occupée')->get();
+        return response()->json($busyRooms);
+    }
+
+    public function countBusyRooms()
+    {
+        $busyRooms = \App\Models\room::where('room_availability', 'occupée')->count();
+        return response()->json($busyRooms);
+    }
+
+    public function getBookedRooms()
+    {
+        $bookedRooms = \App\Models\room::where('room_availability', 'réservée')->get();
+        return response()->json($bookedRooms);
+    }
+
+    public function countBookedRooms()
+    {
+        $bookedRooms = \App\Models\room::where('room_availability', 'réservée')->count();
+        return response()->json($bookedRooms);
+    }
+
+    public function getMaintenanceRooms()
+    {
+        // CORRECTION: c'était 'réservée' au lieu de 'maintenance'
+        $maintenanceRooms = \App\Models\room::where('room_availability', 'maintenance')->get();
+        return response()->json($maintenanceRooms);
+    }
+
+    public function countMaintenanceRooms()
+    {
+        // CORRECTION: c'était 'réservée' au lieu de 'maintenance'
+        $maintenanceRooms = \App\Models\room::where('room_availability', 'maintenance')->count();
+        return response()->json($maintenanceRooms);
+    }
     // Method to get a room by ID
     public function show($id)
     {
-        $room = \App\Models\room::find($id);
-        if (!$room) {
-            return response()->json(['message' => 'Room not found'], 404);
-        } else {
+        try {
+            $room = \App\Models\room::find($id);
+            if (!$room) {
+                return response()->json(['success' => false, 'message' => 'Room not found'], 404);
+            }
+
+            if ($room->room_image) {
+                $room->image_url = asset('storage/' . $room->room_image);
+            }
+
             return response()->json($room);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error fetching room'], 500);
         }
     }
 }
