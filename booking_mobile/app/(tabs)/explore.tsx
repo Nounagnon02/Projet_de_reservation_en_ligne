@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity }
 import { useRouter } from 'expo-router';
 import { useAuth } from '../_layout';
 
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = 'http://192.168.9.178:8000/api';
 
 interface BookingItem {
   id: number;
@@ -101,21 +101,21 @@ export default function MyBookingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 16 },
-  title: { fontSize: 20, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  stateWrap: { padding: 24, alignItems: 'center' },
-  stateText: { color: '#6b7280', marginTop: 8 },
-  retryBtn: { marginTop: 12, backgroundColor: '#3b82f6', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
-  retryText: { color: '#fff', fontWeight: '600' },
+  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  title: { fontSize: 24, fontWeight: '700', color: '#ffffff', backgroundColor: '#A0522D', padding: 16, marginBottom: 0 },
+  stateWrap: { padding: 32, alignItems: 'center', justifyContent: 'center', flex: 1, marginTop: 16 },
+  stateText: { color: '#6b7280', marginTop: 12, fontSize: 15 },
+  retryBtn: { marginTop: 16, backgroundColor: '#3b82f6', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8, shadowColor: '#3b82f6', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 3 },
+  retryText: { color: '#fff', fontWeight: '600', fontSize: 15 },
 
-  card: { borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, marginBottom: 12, overflow: 'hidden' },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, backgroundColor: '#f9fafb', borderBottomWidth: 1, borderBottomColor: '#e5e7eb' },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
-  statusConfirmed: { backgroundColor: '#dcfce7' },
-  statusDefault: { backgroundColor: '#e5e7eb' },
-  statusText: { color: '#111827', fontWeight: '600' },
-  cardBody: { padding: 12 },
-  row: { color: '#111827', marginBottom: 6 },
-  bold: { fontWeight: '700' },
+  card: { backgroundColor: '#ffffff', borderRadius: 12, marginBottom: 16, marginHorizontal: 16, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3 },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: '#f8f9fa', borderBottomWidth: 1, borderBottomColor: '#e5e7eb' },
+  cardTitle: { fontSize: 17, fontWeight: '700', color: '#1f2937', flex: 1 },
+  statusBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, marginLeft: 8 },
+  statusConfirmed: { backgroundColor: '#d4edda', borderWidth: 1, borderColor: '#c3e6cb' },
+  statusDefault: { backgroundColor: '#fff3cd', borderWidth: 1, borderColor: '#ffeaa7' },
+  statusText: { color: '#155724', fontWeight: '600', fontSize: 12 },
+  cardBody: { padding: 16, backgroundColor: '#ffffff' },
+  row: { color: '#374151', marginBottom: 10, fontSize: 15, lineHeight: 22 },
+  bold: { fontWeight: '700', color: '#1f2937' },
 });

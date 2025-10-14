@@ -12,9 +12,9 @@ export const unstable_settings = {
 };
 
 // Configuration de l'hôte - doit correspondre à index.tsx
-const HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
-// Pour appareil physique, décommentez et utilisez votre IP:
-// const HOST = '192.168.1.10';
+// const HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+// Pour appareil physique, utilisez votre IP locale:
+const HOST = '192.168.9.178';
 
 const API_BASE = `http://${HOST}:8000/api`;
 
@@ -139,13 +139,25 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     const tok: string | null = res?.token || null;
     const role: string | null = res?.role || null;
     const userData: AuthUser = res?.user || {};
-    if (!tok && !role) throw new Error('Réponse inattendue du serveur');
-
+    
+    // Ajouter le rôle aux données utilisateur
+    if (role) {
+      userData.role = role;
+    }
+    
     setUser(userData);
+    
+    // Pour les comptes admin sans token, on stocke quand même les infos
     if (tok) {
       setToken(tok);
       await storage.setItem('auth_token', tok);
+    } else if (role) {
+      // Stocker les infos admin même sans token
+      await storage.setItem('user_role', role);
+      await storage.setItem('user_data', JSON.stringify(userData));
     }
+    
+    return res;
   };
 
   const signup = async (payload: Record<string, any>) => {
@@ -184,8 +196,25 @@ export default function RootLayout() {
       <AuthProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="auth" options={{ title: 'Authentification' }} />
-          <Stack.Screen name="profile" options={{ title: 'Profil' }} />
+          <Stack.Screen 
+            name="auth" 
+            options={{ 
+              title: 'Authentification',
+              headerStyle: { backgroundColor: '#A0522D' },
+              headerTintColor: '#fff',
+              headerTitleStyle: { fontWeight: 'bold' }
+            }} 
+          />
+          <Stack.Screen 
+            name="profile" 
+            options={{ 
+              title: 'Profil',
+              headerStyle: { backgroundColor: '#A0522D' },
+              headerTintColor: '#fff',
+              headerTitleStyle: { fontWeight: 'bold' }
+            }} 
+          />
+          <Stack.Screen name="admin" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
         </Stack>
         <StatusBar style="auto" />

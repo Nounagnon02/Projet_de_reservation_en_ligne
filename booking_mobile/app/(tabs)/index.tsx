@@ -3,13 +3,14 @@ import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndi
 import { useRouter } from 'expo-router';
 import { useAuth } from '../_layout';
 import { Ionicons } from '@expo/vector-icons';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 // Configuration de l'hôte - MODIFIEZ SELON VOTRE CONFIGURATION
 // Option 1: Emulateur Android (utilise 10.0.2.2 pour accéder à localhost de la machine hôte)
 // const HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
 
 // Option 2: Appareil physique - Utilisez votre IP locale
-const HOST = '192.168.1.10'; // IP du serveur backend
+const HOST = '192.168.9.178'; // IP du serveur backend
 
 const API_BASE = `http://${HOST}:8000/api`;
 const STORAGE_BASE = `http://${HOST}:8000/storage`;
@@ -61,6 +62,12 @@ export default function RoomsTab() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
+  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
+  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(new Date(Date.now() + 86400000));
 
   const fetchRooms = async () => {
     try {
@@ -144,9 +151,13 @@ export default function RoomsTab() {
       try { await refreshProfile(); } catch {}
     }
     setSelectedRoom(room);
+    const now = new Date();
+    const tomorrow = new Date(Date.now() + 86400000);
+    setStartDate(now);
+    setEndDate(tomorrow);
     setBooking({
-      start_at: '',
-      end_at: '',
+      start_at: now.toISOString().slice(0, 16).replace('T', ' '),
+      end_at: tomorrow.toISOString().slice(0, 16).replace('T', ' '),
       firstname: String(user?.firstname || ''),
       lastname: String(user?.lastname || ''),
       email: String(user?.email || ''),
@@ -410,24 +421,92 @@ export default function RoomsTab() {
             <ScrollView style={styles.modalForm} showsVerticalScrollIndicator={false}>
               <View style={styles.formGroup}>
                 <Text style={styles.formLabel}>Date et heure de début</Text>
-                <TextInput
-                  placeholder="YYYY-MM-DDTHH:mm"
-                  value={booking.start_at}
-                  onChangeText={(v) => setBooking({ ...booking, start_at: v })}
-                  style={styles.formInput}
-                  placeholderTextColor={colors.textLight}
-                />
+                <TouchableOpacity 
+                  style={styles.dateButton}
+                  onPress={() => setShowStartDatePicker(true)}
+                >
+                  <Ionicons name="calendar-outline" size={20} color={colors.primaryBrown} />
+                  <Text style={styles.dateButtonText}>
+                    {booking.start_at || 'Sélectionner la date et l\'heure'}
+                  </Text>
+                </TouchableOpacity>
+                {showStartDatePicker && (
+                  <DateTimePicker
+                    value={startDate}
+                    mode="date"
+                    display="default"
+                    minimumDate={new Date()}
+                    onChange={(event, selectedDate) => {
+                      setShowStartDatePicker(false);
+                      if (selectedDate) {
+                        setStartDate(selectedDate);
+                        setShowStartTimePicker(true);
+                      }
+                    }}
+                  />
+                )}
+                {showStartTimePicker && (
+                  <DateTimePicker
+                    value={startDate}
+                    mode="time"
+                    display="default"
+                    onChange={(event, selectedTime) => {
+                      setShowStartTimePicker(false);
+                      if (selectedTime) {
+                        const newDate = new Date(startDate);
+                        newDate.setHours(selectedTime.getHours());
+                        newDate.setMinutes(selectedTime.getMinutes());
+                        setStartDate(newDate);
+                        setBooking({ ...booking, start_at: newDate.toISOString().slice(0, 16).replace('T', ' ') });
+                      }
+                    }}
+                  />
+                )}
               </View>
 
               <View style={styles.formGroup}>
                 <Text style={styles.formLabel}>Date et heure de fin</Text>
-                <TextInput
-                  placeholder="YYYY-MM-DDTHH:mm"
-                  value={booking.end_at}
-                  onChangeText={(v) => setBooking({ ...booking, end_at: v })}
-                  style={styles.formInput}
-                  placeholderTextColor={colors.textLight}
-                />
+                <TouchableOpacity 
+                  style={styles.dateButton}
+                  onPress={() => setShowEndDatePicker(true)}
+                >
+                  <Ionicons name="calendar-outline" size={20} color={colors.primaryBrown} />
+                  <Text style={styles.dateButtonText}>
+                    {booking.end_at || 'Sélectionner la date et l\'heure'}
+                  </Text>
+                </TouchableOpacity>
+                {showEndDatePicker && (
+                  <DateTimePicker
+                    value={endDate}
+                    mode="date"
+                    display="default"
+                    minimumDate={startDate}
+                    onChange={(event, selectedDate) => {
+                      setShowEndDatePicker(false);
+                      if (selectedDate) {
+                        setEndDate(selectedDate);
+                        setShowEndTimePicker(true);
+                      }
+                    }}
+                  />
+                )}
+                {showEndTimePicker && (
+                  <DateTimePicker
+                    value={endDate}
+                    mode="time"
+                    display="default"
+                    onChange={(event, selectedTime) => {
+                      setShowEndTimePicker(false);
+                      if (selectedTime) {
+                        const newDate = new Date(endDate);
+                        newDate.setHours(selectedTime.getHours());
+                        newDate.setMinutes(selectedTime.getMinutes());
+                        setEndDate(newDate);
+                        setBooking({ ...booking, end_at: newDate.toISOString().slice(0, 16).replace('T', ' ') });
+                      }
+                    }}
+                  />
+                )}
               </View>
 
               <View style={styles.formGroup}>
@@ -831,92 +910,105 @@ const styles = StyleSheet.create({
   },
   modalHeader: {
     backgroundColor: colors.primaryBrown,
-    padding: 20,
+    padding: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '600',
     color: colors.white,
     flex: 1,
   },
   modalCloseButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalForm: {
-    padding: 20,
+    padding: 16,
   },
 
   // Form Styles
   formGroup: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   formLabel: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: colors.textPrimary,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    marginBottom: 6,
   },
   formInput: {
     backgroundColor: colors.lightGray,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 15,
+    borderRadius: 8,
+    padding: 10,
+    fontSize: 14,
     color: colors.textPrimary,
   },
   errorContainer: {
     backgroundColor: '#fee2e2',
     borderWidth: 1,
     borderColor: '#fca5a5',
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 16,
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 12,
   },
   errorText: {
     color: colors.danger,
-    fontSize: 14,
+    fontSize: 13,
   },
   formActions: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 24,
-    marginBottom: 20,
+    gap: 10,
+    marginTop: 16,
+    marginBottom: 16,
   },
   secondaryButton: {
     flex: 1,
     backgroundColor: colors.lightGray,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
-    paddingVertical: 14,
-    borderRadius: 10,
+    paddingVertical: 10,
+    borderRadius: 8,
     alignItems: 'center',
   },
   secondaryButtonText: {
     color: colors.textSecondary,
     fontWeight: '600',
-    fontSize: 15,
+    fontSize: 13,
   },
   primaryButton: {
     flex: 1,
     backgroundColor: colors.primaryBrown,
-    paddingVertical: 14,
-    borderRadius: 10,
+    paddingVertical: 10,
+    borderRadius: 8,
     alignItems: 'center',
   },
   primaryButtonText: {
     color: colors.white,
     fontWeight: '600',
-    fontSize: 15,
+    fontSize: 13,
+  },
+  dateButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.lightGray,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 10,
+    gap: 8,
+  },
+  dateButtonText: {
+    fontSize: 14,
+    color: colors.textPrimary,
+    flex: 1,
   },
 });

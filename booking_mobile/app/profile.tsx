@@ -4,9 +4,9 @@ import { useRouter } from 'expo-router';
 import { useAuth } from './_layout';
 
 // Configuration de l'hôte - doit correspondre à index.tsx
-const HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
-// Pour appareil physique, décommentez et utilisez votre IP:
-// const HOST = '192.168.1.10';
+// const HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+// Pour appareil physique, utilisez votre IP locale:
+const HOST = '192.168.9.178';
 
 const API_BASE = `http://${HOST}:8000/api`;
 
@@ -136,16 +136,16 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, backgroundColor: '#fff', padding: 16, paddingTop: 24 },
-  title: { fontSize: 20, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  stateWrap: { padding: 24, alignItems: 'center' },
+  container: { flexGrow: 1, backgroundColor: '#fff' },
+  title: { fontSize: 24, fontWeight: '700', color: '#ffffff', backgroundColor: '#A0522D', padding: 16, marginBottom: 0 },
+  stateWrap: { padding: 24, alignItems: 'center', marginTop: 16 },
   stateText: { color: '#6b7280', marginTop: 8 },
   msg: { marginBottom: 12, padding: 12, borderRadius: 8 },
   msgError: { backgroundColor: '#fef2f2', color: '#dc2626', borderColor: '#fecaca', borderWidth: 1 },
-  formGroup: { marginBottom: 12 },
+  formGroup: { marginBottom: 12, paddingHorizontal: 16 },
   label: { color: '#374151', marginBottom: 6 },
   input: { borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 8, padding: 12 },
-  btn: { paddingVertical: 12, borderRadius: 8, alignItems: 'center', marginTop: 12 },
+  btn: { paddingVertical: 12, borderRadius: 8, alignItems: 'center', marginTop: 12, marginHorizontal: 16 },
   btnPrimary: { backgroundColor: '#3b82f6' },
   btnDanger: { backgroundColor: '#ef4444' },
   btnText: { color: '#fff', fontWeight: '600' },

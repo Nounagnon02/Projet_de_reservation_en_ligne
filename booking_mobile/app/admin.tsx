@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, A
 import { useRouter } from 'expo-router';
 import axios from 'axios';
 
-const HOST = '192.168.1.10';
+const HOST = '192.168.9.178';
 
 export default function AdminScreen() {
   const router = useRouter();
@@ -135,7 +135,7 @@ export default function AdminScreen() {
             {/* Réservations Stats */}
             <Text style={styles.sectionTitle}>Réservations</Text>
             <View style={styles.statsGrid}>
-              <View style={[styles.statCard, { backgroundColor: '#e3f2fd' }]}>
+              <View style={[styles.statCard, { backgroundColor: '#f5e6d3' }]}>
                 <Text style={styles.statValue}>{bookingStats.total || 0}</Text>
                 <Text style={styles.statLabel}>Total</Text>
               </View>
@@ -164,7 +164,7 @@ export default function AdminScreen() {
             {/* Chambres Stats */}
             <Text style={styles.sectionTitle}>Chambres</Text>
             <View style={styles.statsGrid}>
-              <View style={[styles.statCard, { backgroundColor: '#e3f2fd' }]}>
+              <View style={[styles.statCard, { backgroundColor: '#f5e6d3' }]}>
                 <Text style={styles.statValue}>{roomStats.total || 0}</Text>
                 <Text style={styles.statLabel}>Total</Text>
               </View>
@@ -176,7 +176,7 @@ export default function AdminScreen() {
                 <Text style={styles.statValue}>{roomStats.occupied || 0}</Text>
                 <Text style={styles.statLabel}>Occupées</Text>
               </View>
-              <View style={[styles.statCard, { backgroundColor: '#f3e5f5' }]}>
+              <View style={[styles.statCard, { backgroundColor: '#f5e6d3' }]}>
                 <Text style={styles.statValue}>{roomStats.taux || 0}%</Text>
                 <Text style={styles.statLabel}>Taux</Text>
               </View>
@@ -185,7 +185,7 @@ export default function AdminScreen() {
             {/* Clients Stats */}
             <Text style={styles.sectionTitle}>Clients</Text>
             <View style={styles.statsRow}>
-              <View style={[styles.statCard, { flex: 1, backgroundColor: '#e3f2fd' }]}>
+              <View style={[styles.statCard, { flex: 1, backgroundColor: '#f5e6d3' }]}>
                 <Text style={styles.statValue}>{customerStats.total || 0}</Text>
                 <Text style={styles.statLabel}>Total clients</Text>
               </View>
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#2196f3',
+    backgroundColor: '#A0522D',
     padding: 16,
     paddingTop: 50,
   },
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   activeTab: {
-    borderBottomColor: '#2196f3',
+    borderBottomColor: '#A0522D',
   },
   tabText: {
     fontSize: 14,
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   activeTabText: {
-    color: '#2196f3',
+    color: '#A0522D',
     fontWeight: '600',
   },
   content: {
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   revenueCard: {
-    backgroundColor: '#673ab7',
+    backgroundColor: '#A0522D',
     padding: 24,
     borderRadius: 12,
     alignItems: 'center',

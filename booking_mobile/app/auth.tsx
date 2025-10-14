@@ -3,6 +3,123 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator,
 import { useRouter } from 'expo-router';
 import { useAuth } from './_layout';
 import { Ionicons } from '@expo/vector-icons';
+import { Picker } from '@react-native-picker/picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
+
+const COUNTRY_CODES = [
+  // Pays africains (30)
+  { code: '+229', country: 'Bénin', flag: '🇧🇯' },
+  { code: '+213', country: 'Algérie', flag: '🇩🇿' },
+  { code: '+244', country: 'Angola', flag: '🇦🇴' },
+  { code: '+226', country: 'Burkina Faso', flag: '🇧🇫' },
+  { code: '+257', country: 'Burundi', flag: '🇧🇮' },
+  { code: '+237', country: 'Cameroun', flag: '🇨🇲' },
+  { code: '+238', country: 'Cap-Vert', flag: '🇨🇻' },
+  { code: '+236', country: 'Centrafrique', flag: '🇨🇫' },
+  { code: '+235', country: 'Tchad', flag: '🇹🇩' },
+  { code: '+269', country: 'Comores', flag: '🇰🇲' },
+  { code: '+242', country: 'Congo', flag: '🇨🇬' },
+  { code: '+243', country: 'RD Congo', flag: '🇨🇩' },
+  { code: '+225', country: 'Côte d\'Ivoire', flag: '🇨🇮' },
+  { code: '+253', country: 'Djibouti', flag: '🇩🇯' },
+  { code: '+20', country: 'Égypte', flag: '🇪🇬' },
+  { code: '+251', country: 'Éthiopie', flag: '🇪🇹' },
+  { code: '+241', country: 'Gabon', flag: '🇬🇦' },
+  { code: '+220', country: 'Gambie', flag: '🇬🇲' },
+  { code: '+233', country: 'Ghana', flag: '🇬🇭' },
+  { code: '+224', country: 'Guinée', flag: '🇬🇳' },
+  { code: '+245', country: 'Guinée-Bissau', flag: '🇬🇼' },
+  { code: '+254', country: 'Kenya', flag: '🇰🇪' },
+  { code: '+231', country: 'Liberia', flag: '🇱🇷' },
+  { code: '+261', country: 'Madagascar', flag: '🇲🇬' },
+  { code: '+223', country: 'Mali', flag: '🇲🇱' },
+  { code: '+212', country: 'Maroc', flag: '🇲🇦' },
+  { code: '+227', country: 'Niger', flag: '🇳🇪' },
+  { code: '+234', country: 'Nigeria', flag: '🇳🇬' },
+  { code: '+250', country: 'Rwanda', flag: '🇷🇼' },
+  { code: '+221', country: 'Sénégal', flag: '🇸🇳' },
+  { code: '+232', country: 'Sierra Leone', flag: '🇸🇱' },
+  { code: '+252', country: 'Somalie', flag: '🇸🇴' },
+  { code: '+27', country: 'Afrique du Sud', flag: '🇿🇦' },
+  { code: '+211', country: 'Soudan du Sud', flag: '🇸🇸' },
+  { code: '+249', country: 'Soudan', flag: '🇸🇩' },
+  { code: '+255', country: 'Tanzanie', flag: '🇹🇿' },
+  { code: '+228', country: 'Togo', flag: '🇹🇬' },
+  { code: '+216', country: 'Tunisie', flag: '🇹🇳' },
+  { code: '+256', country: 'Ouganda', flag: '🇺🇬' },
+  { code: '+260', country: 'Zambie', flag: '🇿🇲' },
+  // Autres continents (50)
+  { code: '+93', country: 'Afghanistan', flag: '🇦🇫' },
+  { code: '+355', country: 'Albanie', flag: '🇦🇱' },
+  { code: '+54', country: 'Argentine', flag: '🇦🇷' },
+  { code: '+61', country: 'Australie', flag: '🇦🇺' },
+  { code: '+43', country: 'Autriche', flag: '🇦🇹' },
+  { code: '+880', country: 'Bangladesh', flag: '🇧🇩' },
+  { code: '+32', country: 'Belgique', flag: '🇧🇪' },
+  { code: '+55', country: 'Brésil', flag: '🇧🇷' },
+  { code: '+359', country: 'Bulgarie', flag: '🇧🇬' },
+  { code: '+1', country: 'Canada', flag: '🇨🇦' },
+  { code: '+56', country: 'Chili', flag: '🇨🇱' },
+  { code: '+86', country: 'Chine', flag: '🇨🇳' },
+  { code: '+57', country: 'Colombie', flag: '🇨🇴' },
+  { code: '+506', country: 'Costa Rica', flag: '🇨🇷' },
+  { code: '+385', country: 'Croatie', flag: '🇭🇷' },
+  { code: '+53', country: 'Cuba', flag: '🇨🇺' },
+  { code: '+45', country: 'Danemark', flag: '🇩🇰' },
+  { code: '+971', country: 'Émirats arabes unis', flag: '🇦🇪' },
+  { code: '+593', country: 'Équateur', flag: '🇪🇨' },
+  { code: '+34', country: 'Espagne', flag: '🇪🇸' },
+  { code: '+372', country: 'Estonie', flag: '🇪🇪' },
+  { code: '+1', country: 'États-Unis', flag: '🇺🇸' },
+  { code: '+358', country: 'Finlande', flag: '🇫🇮' },
+  { code: '+33', country: 'France', flag: '🇫🇷' },
+  { code: '+49', country: 'Allemagne', flag: '🇩🇪' },
+  { code: '+30', country: 'Grèce', flag: '🇬🇷' },
+  { code: '+852', country: 'Hong Kong', flag: '🇭🇰' },
+  { code: '+36', country: 'Hongrie', flag: '🇭🇺' },
+  { code: '+91', country: 'Inde', flag: '🇮🇳' },
+  { code: '+62', country: 'Indonésie', flag: '🇮🇩' },
+  { code: '+98', country: 'Iran', flag: '🇮🇷' },
+  { code: '+964', country: 'Irak', flag: '🇮🇶' },
+  { code: '+353', country: 'Irlande', flag: '🇮🇪' },
+  { code: '+972', country: 'Israël', flag: '🇮🇱' },
+  { code: '+39', country: 'Italie', flag: '🇮🇹' },
+  { code: '+81', country: 'Japon', flag: '🇯🇵' },
+  { code: '+962', country: 'Jordanie', flag: '🇯🇴' },
+  { code: '+7', country: 'Kazakhstan', flag: '🇰🇿' },
+  { code: '+965', country: 'Koweït', flag: '🇰🇼' },
+  { code: '+371', country: 'Lettonie', flag: '🇱🇻' },
+  { code: '+961', country: 'Liban', flag: '🇱🇧' },
+  { code: '+370', country: 'Lituanie', flag: '🇱🇹' },
+  { code: '+352', country: 'Luxembourg', flag: '🇱🇺' },
+  { code: '+60', country: 'Malaisie', flag: '🇲🇾' },
+  { code: '+52', country: 'Mexique', flag: '🇲🇽' },
+  { code: '+31', country: 'Pays-Bas', flag: '🇳🇱' },
+  { code: '+64', country: 'Nouvelle-Zélande', flag: '🇳🇿' },
+  { code: '+47', country: 'Norvège', flag: '🇳🇴' },
+  { code: '+92', country: 'Pakistan', flag: '🇵🇰' },
+  { code: '+51', country: 'Pérou', flag: '🇵🇪' },
+  { code: '+63', country: 'Philippines', flag: '🇵🇭' },
+  { code: '+48', country: 'Pologne', flag: '🇵🇱' },
+  { code: '+351', country: 'Portugal', flag: '🇵🇹' },
+  { code: '+974', country: 'Qatar', flag: '🇶🇦' },
+  { code: '+40', country: 'Roumanie', flag: '🇷🇴' },
+  { code: '+44', country: 'Royaume-Uni', flag: '🇬🇧' },
+  { code: '+7', country: 'Russie', flag: '🇷🇺' },
+  { code: '+966', country: 'Arabie saoudite', flag: '🇸🇦' },
+  { code: '+65', country: 'Singapour', flag: '🇸🇬' },
+  { code: '+82', country: 'Corée du Sud', flag: '🇰🇷' },
+  { code: '+46', country: 'Suède', flag: '🇸🇪' },
+  { code: '+41', country: 'Suisse', flag: '🇨🇭' },
+  { code: '+963', country: 'Syrie', flag: '🇸🇾' },
+  { code: '+886', country: 'Taïwan', flag: '🇹🇼' },
+  { code: '+66', country: 'Thaïlande', flag: '🇹🇭' },
+  { code: '+90', country: 'Turquie', flag: '🇹🇷' },
+  { code: '+380', country: 'Ukraine', flag: '🇺🇦' },
+  { code: '+598', country: 'Uruguay', flag: '🇺🇾' },
+  { code: '+58', country: 'Venezuela', flag: '🇻🇪' },
+  { code: '+84', country: 'Vietnam', flag: '🇻🇳' },
+];
 
 export default function AuthScreen() {
   const router = useRouter();
@@ -40,6 +157,13 @@ export default function AuthScreen() {
   const [password2, setPassword2] = useState('');
   const [showPassword1, setShowPassword1] = useState(false);
   const [showPassword2, setShowPassword2] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [birthDate, setBirthDate] = useState(new Date(2000, 0, 1));
+  
+  const getCountryDisplay = (code: string) => {
+    const country = COUNTRY_CODES.find(c => c.code === code);
+    return country ? `${country.flag} ${country.code}` : code;
+  };
 
   const validateEmail = (email: string) => /[^\s@]+@[^\s@]+\.[^\s@]+/.test(email);
   const validatePhone = (phone: string) => /^[0-9]{8,12}$/.test(phone);
@@ -274,17 +398,34 @@ export default function AuthScreen() {
                 </View>
 
                 <View style={styles.inputContainer}>
-                  <TextInput
-                    placeholder="Date de naissance (YYYY-MM-DD)"
-                    value={form.datedeNaissance}
-                    onChangeText={(v) => {
-                      setForm({ ...form, datedeNaissance: v });
-                      if (error) setError(null);
-                    }}
-                    style={styles.input}
-                    editable={!loading}
-                    placeholderTextColor="#999"
-                  />
+                  <Text style={styles.label}>Date de naissance</Text>
+                  <TouchableOpacity 
+                    style={styles.dateButton}
+                    onPress={() => setShowDatePicker(true)}
+                    disabled={loading}
+                  >
+                    <Ionicons name="calendar-outline" size={20} color={colors.warmBrown} />
+                    <Text style={form.datedeNaissance ? styles.dateText : styles.datePlaceholder}>
+                      {form.datedeNaissance || 'Sélectionnez votre date de naissance'}
+                    </Text>
+                  </TouchableOpacity>
+                  {showDatePicker && (
+                    <DateTimePicker
+                      value={birthDate}
+                      mode="date"
+                      display="default"
+                      maximumDate={new Date()}
+                      onChange={(event, selectedDate) => {
+                        setShowDatePicker(false);
+                        if (selectedDate) {
+                          setBirthDate(selectedDate);
+                          const formattedDate = selectedDate.toISOString().split('T')[0];
+                          setForm({ ...form, datedeNaissance: formattedDate });
+                          if (error) setError(null);
+                        }
+                      }}
+                    />
+                  )}
                 </View>
 
                 <View style={styles.inputContainer}>
@@ -302,18 +443,22 @@ export default function AuthScreen() {
                 </View>
 
                 <View style={styles.inputContainer}>
-                  <TextInput
-                    placeholder="Sexe (M/F)"
-                    value={form.sexe}
-                    onChangeText={(v) => {
-                      setForm({ ...form, sexe: v.toUpperCase() });
-                      if (error) setError(null);
-                    }}
-                    style={styles.input}
-                    maxLength={1}
-                    editable={!loading}
-                    placeholderTextColor="#999"
-                  />
+                  <Text style={styles.label}>Sexe</Text>
+                  <View style={styles.pickerWrapper}>
+                    <Picker
+                      selectedValue={form.sexe}
+                      onValueChange={(v) => {
+                        setForm({ ...form, sexe: v });
+                        if (error) setError(null);
+                      }}
+                      enabled={!loading}
+                      style={styles.pickerStyle}
+                    >
+                      <Picker.Item label="Sélectionnez votre sexe" value="" color="#999" />
+                      <Picker.Item label="👨 Masculin" value="M" />
+                      <Picker.Item label="👩 Féminin" value="F" />
+                    </Picker>
+                  </View>
                 </View>
 
                 <View style={styles.inputContainer}>
@@ -332,27 +477,39 @@ export default function AuthScreen() {
                   />
                 </View>
 
-                <View style={styles.phoneContainer}>
-                  <TextInput
-                    value={form.country_code}
-                    onChangeText={(v) => setForm({ ...form, country_code: v })}
-                    style={[styles.input, styles.countryCodeInput]}
-                    editable={!loading}
-                    placeholder="+229"
-                    placeholderTextColor="#999"
-                  />
-                  <TextInput
-                    placeholder="Numéro de téléphone"
-                    keyboardType="phone-pad"
-                    value={form.numero_de_telephone}
-                    onChangeText={(v) => {
-                      setForm({ ...form, numero_de_telephone: v });
-                      if (error) setError(null);
-                    }}
-                    style={[styles.input, styles.phoneInput]}
-                    editable={!loading}
-                    placeholderTextColor="#999"
-                  />
+                <View style={styles.inputContainer}>
+                  <Text style={styles.label}>Numéro de téléphone</Text>
+                  <View style={styles.phoneRow}>
+                    <View style={styles.countryCodeWrapper}>
+                      <Text style={styles.countryCodeDisplay}>{getCountryDisplay(form.country_code)}</Text>
+                      <Picker
+                        selectedValue={form.country_code}
+                        onValueChange={(v) => setForm({ ...form, country_code: v })}
+                        enabled={!loading}
+                        style={styles.countryPicker}
+                      >
+                        {COUNTRY_CODES.map((item) => (
+                          <Picker.Item 
+                            key={item.code + item.country} 
+                            label={`${item.flag} ${item.country} ${item.code}`} 
+                            value={item.code} 
+                          />
+                        ))}
+                      </Picker>
+                    </View>
+                    <TextInput
+                      placeholder="Numéro"
+                      keyboardType="phone-pad"
+                      value={form.numero_de_telephone}
+                      onChangeText={(v) => {
+                        setForm({ ...form, numero_de_telephone: v });
+                        if (error) setError(null);
+                      }}
+                      style={styles.phoneNumberInput}
+                      editable={!loading}
+                      placeholderTextColor="#999"
+                    />
+                  </View>
                 </View>
 
                 <View style={styles.inputContainer}>
@@ -491,72 +648,59 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.creamWhite,
-    paddingVertical: 40,
-    paddingHorizontal: 20,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
     justifyContent: 'center',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 12,
   },
   headerLine: {
-    width: 80,
-    height: 4,
+    width: 60,
+    height: 3,
     backgroundColor: colors.primaryBrown,
     borderRadius: 2,
   },
   card: {
     backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 35,
+    borderRadius: 16,
+    padding: 20,
     shadowColor: colors.darkBrown,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(139, 69, 19, 0.1)',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
   },
   title: {
-    fontSize: 28,
+    fontSize: 22,
     fontWeight: '600',
     color: colors.darkBrown,
     textAlign: 'center',
-    marginBottom: 10,
-    letterSpacing: -0.5,
+    marginBottom: 16,
   },
   titleUnderline: {
-    width: 100,
-    height: 2,
-    backgroundColor: colors.lightBrown,
-    alignSelf: 'center',
-    marginBottom: 25,
-    opacity: 0.5,
+    display: 'none',
   },
   switchContainer: {
     flexDirection: 'row',
     backgroundColor: colors.softGray,
-    borderRadius: 12,
-    padding: 4,
-    marginBottom: 25,
+    borderRadius: 8,
+    padding: 3,
+    marginBottom: 16,
   },
   switchButton: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: 10,
-    transition: 'all 0.3s ease',
+    borderRadius: 6,
   },
   switchButtonActive: {
     backgroundColor: colors.primaryBrown,
-    shadowColor: colors.primaryBrown,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
+    elevation: 2,
   },
   switchText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '500',
     color: colors.darkBrown,
   },
@@ -565,9 +709,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   messageBox: {
-    padding: 14,
-    borderRadius: 10,
-    marginBottom: 20,
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 12,
     borderWidth: 1,
   },
   successBox: {
@@ -580,122 +724,164 @@ const styles = StyleSheet.create({
   },
   successText: {
     color: colors.successColor,
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 20,
   },
   errorText: {
     color: colors.errorColor,
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 20,
   },
   formContainer: {
-    marginBottom: 10,
+    marginBottom: 8,
   },
   inputContainer: {
-    marginBottom: 18,
+    marginBottom: 16,
     position: 'relative',
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.darkBrown,
+    marginBottom: 6,
   },
   input: {
     width: '100%',
-    padding: 16,
+    padding: 14,
     borderWidth: 2,
     borderColor: colors.borderColor,
-    borderRadius: 12,
-    fontSize: 16,
-    backgroundColor: colors.softGray,
+    borderRadius: 10,
+    fontSize: 15,
+    backgroundColor: colors.white,
     color: colors.darkBrown,
-    fontWeight: '400',
   },
   passwordInput: {
-    paddingRight: 55,
+    paddingRight: 45,
   },
   passwordToggle: {
     position: 'absolute',
-    right: 15,
+    right: 12,
     top: '50%',
     transform: [{ translateY: -11 }],
-    padding: 8,
-    borderRadius: 8,
+    padding: 6,
   },
   formInfo: {
-    marginBottom: 15,
+    marginBottom: 10,
     alignItems: 'center',
   },
   formInfoText: {
-    fontSize: 13,
-    color: '#666',
-    fontStyle: 'italic',
+    fontSize: 11,
+    color: '#999',
   },
   submitButton: {
     width: '100%',
-    paddingVertical: 18,
+    paddingVertical: 12,
     backgroundColor: colors.primaryBrown,
-    borderRadius: 12,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 10,
-    shadowColor: colors.primaryBrown,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
+    marginTop: 8,
+    elevation: 3,
   },
   submitButtonDisabled: {
     backgroundColor: '#CCC',
-    shadowOpacity: 0,
     elevation: 0,
   },
   submitButtonText: {
     color: colors.white,
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontSize: 14,
+    fontWeight: '600',
   },
   linksContainer: {
-    marginTop: 25,
-    gap: 12,
+    marginTop: 16,
+    gap: 8,
   },
   linkButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
+    paddingVertical: 8,
     alignItems: 'center',
   },
   linkButtonText: {
     color: colors.primaryBrown,
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '600',
-    textDecorationLine: 'underline',
   },
   backButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: 10,
     backgroundColor: colors.softGray,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.borderColor,
   },
   backButtonText: {
     color: colors.darkBrown,
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '500',
   },
-  phoneContainer: {
+  dateButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderWidth: 2,
+    borderColor: colors.borderColor,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+    gap: 10,
+  },
+  dateText: {
+    fontSize: 15,
+    color: colors.darkBrown,
+    flex: 1,
+  },
+  datePlaceholder: {
+    fontSize: 15,
+    color: '#999',
+    flex: 1,
+  },
+  pickerWrapper: {
+    borderWidth: 2,
+    borderColor: colors.borderColor,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+    overflow: 'hidden',
+  },
+  pickerStyle: {
+    height: 50,
+    width: '100%',
+  },
+  phoneRow: {
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 18,
   },
-  countryCodeInput: {
-    width: 80,
-    marginBottom: 0,
+  countryCodeWrapper: {
+    width: 100,
+    borderWidth: 2,
+    borderColor: colors.borderColor,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
   },
-  phoneInput: {
+  countryCodeDisplay: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.darkBrown,
+    position: 'absolute',
+    zIndex: 1,
+    pointerEvents: 'none',
+  },
+  countryPicker: {
+    height: 50,
+    width: '100%',
+    opacity: 0,
+  },
+  phoneNumberInput: {
     flex: 1,
-    marginBottom: 0,
+    padding: 14,
+    borderWidth: 2,
+    borderColor: colors.borderColor,
+    borderRadius: 10,
+    fontSize: 15,
+    backgroundColor: colors.white,
+    color: colors.darkBrown,
   },
 });
