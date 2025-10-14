@@ -9,10 +9,37 @@ use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
-    // Liste toutes les réservations
-    public function index()
+    // Liste toutes les réservations avec filtres
+    public function index(Request $request)
     {
-        $bookings = booking::with(['customer', 'room'])->get();
+        $query = booking::with(['customer', 'room']);
+
+        if ($request->has('status')) {
+            $query->where('payment_status', $request->status);
+        }
+        if ($request->has('customer_id')) {
+            $query->where('customer_id', $request->customer_id);
+        }
+        if ($request->has('room_id')) {
+            $query->where('room_id', $request->room_id);
+        }
+        if ($request->has('start_date')) {
+            $query->whereDate('start_at', '>=', $request->start_date);
+        }
+        if ($request->has('end_date')) {
+            $query->whereDate('end_at', '<=', $request->end_date);
+        }
+        if ($request->has('type')) {
+            if ($request->type === 'upcoming') {
+                $query->where('start_at', '>', now());
+            } elseif ($request->type === 'current') {
+                $query->where('start_at', '<=', now())->where('end_at', '>=', now());
+            } elseif ($request->type === 'past') {
+                $query->where('end_at', '<', now());
+            }
+        }
+
+        $bookings = $query->orderBy('created_at', 'desc')->get();
         return response()->json($bookings);
     }
 
@@ -133,5 +160,81 @@ class BookingController extends Controller
         }
         $booking->delete();
         return response()->json(['message' => 'Réservation supprimée']);
+    }
+
+    // Statistiques des réservations
+    public function statistics()
+    {
+        $total = booking::count();
+        $paid = booking::where('payment_status', 'paid')->count();
+        $pending = booking::where('payment_status', 'pending')->count();
+        $cancelled = booking::where('payment_status', 'refunded')->count();
+        $revenue = booking::where('payment_status', 'paid')->sum('total_amount');
+        $current = booking::where('start_at', '<=', now())->where('end_at', '>=', now())->count();
+        $upcoming = booking::where('start_at', '>', now())->count();
+
+        return response()->json([
+            'total' => $total,
+            'paid' => $paid,
+            'pending' => $pending,
+            'cancelled' => $cancelled,
+            'current' => $current,
+            'upcoming' => $upcoming,
+            'revenue' => $revenue
+        ]);
+    }
+
+    // Annuler une réservation
+    public function cancel(Request $request, $id)
+    {
+        $booking = booking::find($id);
+        if (!$booking) {
+            return response()->json(['success' => false, 'message' => 'Réservation non trouvée'], 404);
+        }
+
+        if ($booking->payment_status === 'refunded') {
+            return response()->json(['success' => false, 'message' => 'Réservation déjà annulée'], 400);
+        }
+
+        $booking->update([
+            'payment_status' => 'refunded',
+            'cancellation_reason' => $request->reason ?? 'Annulation par l\'administrateur',
+            'cancelled_at' => now()
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Réservation annulée avec succès',
+            'data' => $booking
+        ]);
+    }
+
+    // Revenus par période
+    public function revenueByPeriod(Request $request)
+    {
+        $period = $request->get('period', 'month'); // day, week, month, year
+        $query = booking::where('payment_status', 'paid');
+
+        if ($period === 'day') {
+            $data = $query->selectRaw('DATE(paid_at) as date, SUM(total_amount) as revenue')
+                ->groupBy('date')
+                ->orderBy('date', 'desc')
+                ->limit(30)
+                ->get();
+        } elseif ($period === 'month') {
+            $data = $query->selectRaw('YEAR(paid_at) as year, MONTH(paid_at) as month, SUM(total_amount) as revenue')
+                ->groupBy('year', 'month')
+                ->orderBy('year', 'desc')
+                ->orderBy('month', 'desc')
+                ->limit(12)
+                ->get();
+        } else {
+            $data = $query->selectRaw('YEAR(paid_at) as year, SUM(total_amount) as revenue')
+                ->groupBy('year')
+                ->orderBy('year', 'desc')
+                ->get();
+        }
+
+        return response()->json($data);
     }
 }

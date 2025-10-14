@@ -1,11 +1,14 @@
 
 
 import React, { use, useEffect, useState } from 'react';
-import { Calendar, Users, Bed, Star, Filter, Search, Eye, Edit, Trash2, Plus, MapPin, Wifi, Car, Coffee, Tv, AirVent } from 'lucide-react';
+import { Calendar, Users, Bed, Star, Filter, Search, Eye, Edit, Trash2, Plus, MapPin, Wifi, Car, Coffee, Tv, AirVent, BarChart3, UserCheck, LogOut } from 'lucide-react';
 import './CSS/admin.css';
 import { useAuth } from '../AuthContext';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import BookingManagement from './BookingManagement';
+import CustomerManagement from './CustomerManagement';
+import AdvancedStatistics from './AdvancedStatistics';
 
 function RoomsRegister({ onClose }) {
   const initialState = {
@@ -537,9 +540,10 @@ function BookingRegister({ onClose }) {
 }
 
 const HotelDashboard = () => {
+  const navigate = useNavigate();
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState('');
+  const [activeTab, setActiveTab] = useState('rooms');
   const [showRoomForm, setShowRoomForm] = useState(false);
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [rooms, setRooms] = useState([]);
@@ -550,6 +554,14 @@ const HotelDashboard = () => {
   const [countReserved, setCountReserved] = useState(0);
   const [countMaintenance, setCountMaintenance] = useState(0);
   const [count, setCount] = useState({ total: 0, occupied: 0, taux: 0 });
+
+  const handleLogout = () => {
+    if (window.confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+      localStorage.clear();
+      sessionStorage.clear();
+      navigate('/connexion');
+    }
+  };
 
   // Fonction pour charger les données
   const effectif = async () => {
@@ -646,27 +658,65 @@ const HotelDashboard = () => {
       <header className="dashboard-header">
         <div className="header-content">
           <div className="header-title">
-            <h1>Dashboard Réservations</h1>
-            <p>Gestion des chambres d'hôtel</p>
+            <h1>Dashboard Administration</h1>
+            <p>Gestion complète de l'hôtel</p>
           </div>
-          <div className="header-actions">
-            <button className="btn-primary" onClick={() => setShowRoomForm(true)}>
-              <Plus size={20} />
-              Création d'une Nouvelle Chambre
-            </button>
-          </div>
-          <div className="header-actions">
-            <button className={`btn-primary ${activeTab === 'Booking' ? 'active' : ''}`}
-            onClick={() => setShowBookingForm(true)}>
-              <Plus size={20} />
-              Nouvelle réservation
-            </button>
-          </div>
+          <button className="btn-logout" onClick={handleLogout}>
+            <LogOut size={18} />
+            Déconnexion
+          </button>
         </div>
       </header>
 
-      {/* Statistics Cards */}
-      <section className="stats-section">
+      {/* Navigation Tabs */}
+      <div className="tabs-navigation">
+        <button 
+          className={`tab-btn ${activeTab === 'rooms' ? 'active' : ''}`}
+          onClick={() => setActiveTab('rooms')}
+        >
+          <Bed size={18} />
+          Chambres
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'bookings' ? 'active' : ''}`}
+          onClick={() => setActiveTab('bookings')}
+        >
+          <Calendar size={18} />
+          Réservations
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'customers' ? 'active' : ''}`}
+          onClick={() => setActiveTab('customers')}
+        >
+          <UserCheck size={18} />
+          Clients
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'statistics' ? 'active' : ''}`}
+          onClick={() => setActiveTab('statistics')}
+        >
+          <BarChart3 size={18} />
+          Statistiques
+        </button>
+      </div>
+
+      {/* Contenu selon l'onglet actif */}
+      {activeTab === 'rooms' && (
+        <>
+          {/* Actions pour les chambres */}
+          <div className="tab-actions">
+            <button className="btn-primary" onClick={() => setShowRoomForm(true)}>
+              <Plus size={20} />
+              Nouvelle Chambre
+            </button>
+            <button className="btn-primary" onClick={() => setShowBookingForm(true)}>
+              <Plus size={20} />
+              Nouvelle Réservation
+            </button>
+          </div>
+
+          {/* Statistics Cards */}
+          <section className="stats-section">
         <div className="stats-grid">
           <div className="stat-card stat-primary">
             <div className="stat-icon">
@@ -755,8 +805,8 @@ const HotelDashboard = () => {
         </div>
       </section>
 
-      {/* Rooms Grid */}
-      <section className="rooms-section">
+          {/* Rooms Grid */}
+          <section className="rooms-section">
         {loading ? (
           <div className="loading">Chargement des chambres...</div>
         ) : error ? (
@@ -839,7 +889,13 @@ const HotelDashboard = () => {
             ))}
           </div>
         )}
-      </section>
+          </section>
+        </>
+      )}
+
+      {activeTab === 'bookings' && <BookingManagement />}
+      {activeTab === 'customers' && <CustomerManagement />}
+      {activeTab === 'statistics' && <AdvancedStatistics />}
 
       {/* Modals pour les formulaires */}
       {showRoomForm && (
@@ -882,6 +938,69 @@ const HotelDashboard = () => {
 
       {/* Styles JSX */}
       <style jsx>{`
+        .tabs-navigation {
+          display: flex;
+          gap: 10px;
+          padding: 20px;
+          background: white;
+          border-bottom: 2px solid #e5e7eb;
+          margin-bottom: 20px;
+        }
+
+        .tab-btn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 12px 24px;
+          background: transparent;
+          border: none;
+          border-bottom: 3px solid transparent;
+          cursor: pointer;
+          font-weight: 500;
+          color: #6b7280;
+          transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+          color: #3b82f6;
+          background: #f3f4f6;
+        }
+
+        .tab-btn.active {
+          color: #3b82f6;
+          border-bottom-color: #3b82f6;
+        }
+
+        .tab-actions {
+          display: flex;
+          gap: 10px;
+          padding: 0 20px 20px;
+        }
+
+        .tab-actions .btn-primary {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .btn-logout {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 20px;
+          background: #dc3545;
+          color: white;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-weight: 500;
+          transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+          background: #c82333;
+        }
+        
         .loading, .error-message {
           text-align: center;
           padding: 2rem;

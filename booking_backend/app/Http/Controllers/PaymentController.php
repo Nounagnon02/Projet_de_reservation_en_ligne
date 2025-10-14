@@ -79,10 +79,17 @@ class PaymentController extends Controller
             ]);
 
         } catch (\Exception $e) {
+            Log::error('Payment creation error', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'booking_id' => $request->booking_id ?? null
+            ]);
+            
             return response()->json([
                 'success' => false,
                 'message' => 'Erreur lors de la création du paiement',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'details' => config('app.debug') ? $e->getTraceAsString() : null
             ], 500);
         }
     }

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';      
 import { Inscription } from './Authentifications_Files/sing_up';
 import { Connexion } from './Authentifications_Files/login';
+import { PaymentSuccess } from './payment/PaymentSuccess';
 import ProtectedRoute from './ProtectedRoute';
 import AuthProvider from './AuthContext';
 import Homepage from './Dashboard_HomePages/home';
@@ -15,7 +16,7 @@ function App() {
                     <Route path="/connexion" element={<Connexion />} />
                     <Route path="/inscription" element={<Inscription />} />
                     <Route path="/" element={<Homepage />} />
-
+                    <Route path="/payment/success" element={<PaymentSuccess />} />
                                       
                     <Route path="/dashboard-promoteur" element={
                        <ProtectedRoute allowedRoles={['promoteur', 'admin']}>

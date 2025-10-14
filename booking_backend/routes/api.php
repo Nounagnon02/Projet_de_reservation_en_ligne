@@ -30,7 +30,7 @@ Route::prefix('/rooms')->group(function () {
     Route::get('/busy', [RoomsController::class, 'getBusyRooms']);
     Route::get('/booked', [RoomsController::class, 'getBookedRooms']);
     Route::get('/maintenace', [RoomsController::class, 'getMaintenanceRooms']);
-
+    Route::get('/statistics', [RoomsController::class, 'roomStatistics']);
     Route::get('/count', [RoomsController::class, 'countRooms']);
     Route::get('/available/count', [RoomsController::class, 'countAvailableRooms']);
     Route::get('/busy/count', [RoomsController::class, 'countBusyRooms']);
@@ -44,10 +44,10 @@ Route::prefix('/rooms')->group(function () {
 
 //customers
 Route::prefix('/customers')->group(function () {
-
+    Route::get('/', [AuthController::class, 'getAllCustomers']);
+    Route::get('/statistics', [AuthController::class, 'customerStatistics']);
+    Route::get('/{id}', [AuthController::class, 'getCustomerDetails']);
     Route::get('/${clientId}/dashboard', [\App\Http\Controllers\CustomersController::class, 'getDashboardData']);
-    Route::get('/', [\App\Http\Controllers\CustomersController::class, 'indexCustomers']);
-    Route::get('/{id}', [\App\Http\Controllers\CustomersController::class, 'show']);
     Route::put('/{id}', [\App\Http\Controllers\CustomersController::class, 'update']);
     Route::delete('/{id}', [\App\Http\Controllers\CustomersController::class, 'destroy']);
     Route::post('/register', [\App\Http\Controllers\CustomersController::class, 'registerCustomer']);
@@ -57,6 +57,9 @@ Route::prefix('/customers')->group(function () {
 // Bookings
 Route::prefix('/bookings')->group(function () {
     Route::get('/', [\App\Http\Controllers\BookingController::class, 'index']);
+    Route::get('/statistics', [\App\Http\Controllers\BookingController::class, 'statistics']);
+    Route::get('/revenue', [\App\Http\Controllers\BookingController::class, 'revenueByPeriod']);
+    Route::post('/{id}/cancel', [\App\Http\Controllers\BookingController::class, 'cancel']);
     Route::get('/{id}', [\App\Http\Controllers\BookingController::class, 'show']);
     Route::post('/', [\App\Http\Controllers\BookingController::class, 'store']);
     Route::put('/{id}', [\App\Http\Controllers\BookingController::class, 'update']);

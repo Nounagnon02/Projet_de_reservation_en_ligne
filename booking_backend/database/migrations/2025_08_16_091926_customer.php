@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('email')->unique()->nullable();
             $table->date('birth_day');
             $table->enum("sex", ['M', 'F']);
-            $table->integer('phone_number');
+            $table->string('phone_number', 20);
             $table->string('identifiant')->unique();
             $table->string('password1');
             $table->timestamps();

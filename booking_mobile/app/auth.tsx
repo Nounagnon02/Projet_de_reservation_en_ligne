@@ -30,6 +30,7 @@ export default function AuthScreen() {
     datedeNaissance: '',
     lieudeNaissance: '',
     sexe: '',
+    country_code: '+229',
     numero_de_telephone: '',
     email: '',
     password1: '',
@@ -41,7 +42,7 @@ export default function AuthScreen() {
   const [showPassword2, setShowPassword2] = useState(false);
 
   const validateEmail = (email: string) => /[^\s@]+@[^\s@]+\.[^\s@]+/.test(email);
-  const validatePhone = (phone: string) => /^[0-9]{8,15}$/.test(phone);
+  const validatePhone = (phone: string) => /^[0-9]{8,12}$/.test(phone);
 
   const onLogin = async () => {
     if (!identifiant || !password) {
@@ -60,9 +61,16 @@ export default function AuthScreen() {
     setMessage(null);
     setLoading(true);
     try {
-      await signin(identifiant, password);
+      const response = await signin(identifiant, password);
       setMessage('Connexion réussie');
-      router.replace('/(tabs)');
+      
+      // Rediriger vers admin si c'est un compte admin
+      const adminRoles = ['promoteur', 'gerant', 'secretaire', 'comptable'];
+      if (response?.role && adminRoles.includes(response.role)) {
+        router.replace('/admin');
+      } else {
+        router.replace('/(tabs)');
+      }
     } catch (e: any) {
       setError(e?.message || 'Identifiants incorrects');
     } finally {
@@ -92,7 +100,7 @@ export default function AuthScreen() {
         datedeNaissance: form.datedeNaissance.trim(),
         lieudeNaissance: form.lieudeNaissance.trim(),
         sexe: form.sexe.trim(),
-        numero_de_telephone: form.numero_de_telephone.trim(),
+        numero_de_telephone: form.country_code + form.numero_de_telephone.trim(),
         email: form.email.trim(),
         password1: form.password1,
         role: form.role,
@@ -324,7 +332,15 @@ export default function AuthScreen() {
                   />
                 </View>
 
-                <View style={styles.inputContainer}>
+                <View style={styles.phoneContainer}>
+                  <TextInput
+                    value={form.country_code}
+                    onChangeText={(v) => setForm({ ...form, country_code: v })}
+                    style={[styles.input, styles.countryCodeInput]}
+                    editable={!loading}
+                    placeholder="+229"
+                    placeholderTextColor="#999"
+                  />
                   <TextInput
                     placeholder="Numéro de téléphone"
                     keyboardType="phone-pad"
@@ -333,7 +349,7 @@ export default function AuthScreen() {
                       setForm({ ...form, numero_de_telephone: v });
                       if (error) setError(null);
                     }}
-                    style={styles.input}
+                    style={[styles.input, styles.phoneInput]}
                     editable={!loading}
                     placeholderTextColor="#999"
                   />
@@ -668,5 +684,18 @@ const styles = StyleSheet.create({
     color: colors.darkBrown,
     fontSize: 15,
     fontWeight: '500',
+  },
+  phoneContainer: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 18,
+  },
+  countryCodeInput: {
+    width: 80,
+    marginBottom: 0,
+  },
+  phoneInput: {
+    flex: 1,
+    marginBottom: 0,
   },
 });

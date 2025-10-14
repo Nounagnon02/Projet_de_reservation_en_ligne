@@ -3,39 +3,46 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 use App\Models\room;
+use App\Models\booking;
+use Carbon\Carbon;
 
 class UpdateRoomAvailability extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'rooms:update-availability';
+    protected $description = 'Met à jour automatiquement la disponibilité des chambres';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Met à jour la disponibilité des chambres selon la date/heure de fin de réservation';
-
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
         $now = Carbon::now();
-        // On récupère toutes les chambres occupées dont la réservation est terminée
-        $affected = DB::table('rooms')
-            ->join('bokings', 'rooms.id', '=', 'bokings.room_id')
-            ->where('rooms.room_availability', 'occupée')
-            ->where('bokings.end_at', '<=', $now)
-            ->update(['rooms.room_availability' => 'disponible']);
-
-        $this->info("$affected chambre(s) mises à jour en disponible.");
+        
+        // Récupérer toutes les chambres
+        $rooms = room::all();
+        
+        foreach ($rooms as $room) {
+            // Vérifier s'il y a une réservation active pour cette chambre
+            $activeBooking = booking::where('room_id', $room->id)
+                ->where('payment_status', 'paid')
+                ->where('start_at', '<=', $now)
+                ->where('end_at', '>=', $now)
+                ->first();
+            
+            if ($activeBooking) {
+                // Chambre occupée
+                if ($room->room_availability !== 'occupée') {
+                    $room->update(['room_availability' => 'occupée']);
+                    $this->info("Chambre {$room->room_name} marquée comme occupée");
+                }
+            } else {
+                // Chambre disponible
+                if ($room->room_availability !== 'disponible') {
+                    $room->update(['room_availability' => 'disponible']);
+                    $this->info("Chambre {$room->room_name} marquée comme disponible");
+                }
+            }
+        }
+        
+        $this->info('Mise à jour terminée !');
+        return 0;
     }
 }

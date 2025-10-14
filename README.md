@@ -77,44 +77,12 @@ curl -X POST http://localhost:8000/api/bookings \
   }'
 ```
 
-## 📋 Configuration
-
-### Backend (.env)
-```env
-DB_DATABASE=bookingDB
-DB_USERNAME=princekangbode12
-DB_PASSWORD=Mesetudeskp12@
-
-FEDAPAY_PUBLIC_KEY=pk_sandbox_AW1sUs6SnuGCSnbJp8YTZR5o
-FEDAPAY_SECRET_KEY=sk_sandbox_3Z2u6nmIyqut55aO_cg8SoH6
-FEDAPAY_ENVIRONMENT=sandbox
-FRONTEND_URL=http://localhost:3000
-```
 
 ### Frontend (.env)
 ```env
 REACT_APP_API_URL=http://localhost:8000/api
 ```
 
-## 📊 Base de Données
-
-### Table `bookings`
-| Champ | Type | Description |
-|-------|------|-------------|
-| id | bigint | ID unique |
-| customer_id | bigint | ID client (nullable) |
-| room_id | bigint | ID chambre |
-| customer_name | string | Nom complet |
-| customer_email | string | Email |
-| customer_phone | string | Téléphone |
-| start_at | datetime | Date début |
-| end_at | datetime | Date fin |
-| guests | integer | Nombre de personnes |
-| total_amount | decimal | Montant total |
-| currency | string | Devise (XOF, EUR, USD) |
-| transaction_id | string | ID transaction FedaPay |
-| payment_status | enum | pending, paid, failed, refunded |
-| paid_at | timestamp | Date du paiement |
 
 ## 🔌 API Endpoints
 

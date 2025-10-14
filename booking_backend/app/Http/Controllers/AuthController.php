@@ -37,7 +37,7 @@ class AuthController extends Controller
                     'lieudeNaissance' => 'required|string',
                     'sexe'  => 'required|in:M,F',
                     'prenom' => 'required|string',
-                    'numero_de_telephone' => 'required|string',
+                    'numero_de_telephone' => 'required|string|regex:/^\+[0-9]{1,4}[0-9]{8,12}$/|max:20',
                     'identifiant' => 'required|unique:customers,identifiant',
                     'password1' => 'required|string|min:8',
                     
@@ -98,8 +98,8 @@ class AuthController extends Controller
         $identifiant = $request->identifiant;
         $password = $request->password;
 
-        // Vérification pour l'élève
-        $customer = customer::where('phone_number', $identifiant)->first();
+        // Vérification pour le client - recherche par numéro sans indicatif
+        $customer = customer::where('phone_number', 'LIKE', '%' . $identifiant)->first();
         if ($customer && Hash::check($request->password, $customer->password1)) {
             $token = $customer->createToken('api-token')->plainTextToken;
             return response()->json([
@@ -175,5 +175,62 @@ class AuthController extends Controller
         Auth::logout(); // Déconnexion de l'utilisateur
         session()->forget('user'); // Effacez les données de l'utilisateur de la session
         return response()->json(['message' => 'Logged out successfully'], 200);
+    }
+
+    // Liste tous les clients
+    public function getAllCustomers(Request $request)
+    {
+        $query = customer::query();
+
+        if ($request->has('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('firstname', 'LIKE', "%{$search}%")
+                  ->orWhere('lastname', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%")
+                  ->orWhere('phone_number', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $customers = $query->withCount('bookings')->orderBy('created_at', 'desc')->get();
+        return response()->json($customers);
+    }
+
+    // Détails d'un client avec historique
+    public function getCustomerDetails($id)
+    {
+        $customer = customer::with(['bookings.room'])->find($id);
+        if (!$customer) {
+            return response()->json(['message' => 'Client non trouvé'], 404);
+        }
+
+        $stats = [
+            'total_bookings' => $customer->bookings->count(),
+            'total_spent' => $customer->bookings->where('payment_status', 'paid')->sum('total_amount'),
+            'upcoming_bookings' => $customer->bookings->where('start_at', '>', now())->count(),
+            'past_bookings' => $customer->bookings->where('end_at', '<', now())->count(),
+        ];
+
+        return response()->json([
+            'customer' => $customer,
+            'statistics' => $stats
+        ]);
+    }
+
+    // Statistiques des clients
+    public function customerStatistics()
+    {
+        $total = customer::count();
+        $withBookings = customer::has('bookings')->count();
+        $topCustomers = customer::withCount('bookings')
+            ->orderBy('bookings_count', 'desc')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'total' => $total,
+            'with_bookings' => $withBookings,
+            'top_customers' => $topCustomers
+        ]);
     }
 }

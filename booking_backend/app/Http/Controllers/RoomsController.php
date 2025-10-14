@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Http\Request;
 
 class RoomsController extends Controller
@@ -180,6 +180,19 @@ class RoomsController extends Controller
                 return response()->json(['success' => false, 'message' => 'Room not found'], 404);
             }
 
+            // Vérifier s'il y a des réservations actives ou futures
+            $activeBookings = \App\Models\booking::where('room_id', $id)
+                ->where('payment_status', '!=', 'refunded')
+                ->where('end_at', '>=', now())
+                ->count();
+
+            if ($activeBookings > 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Impossible de supprimer cette chambre car elle a des réservations actives ou futures'
+                ], 400);
+            }
+
             // Delete associated image if exists
             if ($room->room_image && Storage::disk('public')->exists($room->room_image)) {
                 Storage::disk('public')->delete($room->room_image);
@@ -204,6 +217,9 @@ class RoomsController extends Controller
     public function index()
     {
         try {
+            // Mettre à jour la disponibilité avant de retourner les chambres
+            Artisan::call('rooms:update-availability');
+
             $rooms = \App\Models\room::all()->map(function($room) {
                 if ($room->room_image) {
                     $room->image_url = asset('storage/' . $room->room_image);
@@ -218,16 +234,56 @@ class RoomsController extends Controller
 
     public function countRooms()
     {
-        $bookedRooms = \App\Models\room::count();
-        $busyRooms = \App\Models\room::where('room_availability', 'occupée')->count();
-        $tauxbusy = $busyRooms > 0 ? round(($busyRooms / $bookedRooms) * 100, 2) : 0;
-        return response()->json(['total' => $bookedRooms, 'occupied' => $busyRooms, 'taux' => $tauxbusy]);
-        
+        $total = \App\Models\room::count();
+        $occupied = \App\Models\room::where('room_availability', 'occupée')->count();
+        $available = \App\Models\room::where('room_availability', 'disponible')->count();
+        $reserved = \App\Models\room::where('room_availability', 'réservée')->count();
+        $maintenance = \App\Models\room::where('room_availability', 'maintenance')->count();
+        $tauxOccupation = $total > 0 ? round(($occupied / $total) * 100, 2) : 0;
+
+        return response()->json([
+            'total' => $total,
+            'occupied' => $occupied,
+            'available' => $available,
+            'reserved' => $reserved,
+            'maintenance' => $maintenance,
+            'taux' => $tauxOccupation
+        ]);
+    }
+
+    // Statistiques avancées des chambres
+    public function roomStatistics()
+    {
+        $mostBooked = \App\Models\room::withCount(['bookings' => function($query) {
+            $query->where('payment_status', 'paid');
+        }])->orderBy('bookings_count', 'desc')->limit(5)->get();
+
+        $revenueByRoom = \App\Models\room::with(['bookings' => function($query) {
+            $query->where('payment_status', 'paid');
+        }])->get()->map(function($room) {
+            return [
+                'room_id' => $room->id,
+                'room_name' => $room->room_name,
+                'room_number' => $room->room_number,
+                'total_revenue' => $room->bookings->sum('total_amount'),
+                'bookings_count' => $room->bookings->count()
+            ];
+        })->sortByDesc('total_revenue')->values();
+
+        return response()->json([
+            'most_booked' => $mostBooked,
+            'revenue_by_room' => $revenueByRoom
+        ]);
     }
     // methode to get a room by availability
     public function getAvailableRooms()
     {
-        $availableRooms = \App\Models\room::where('room_availability', 'disponible')->get();
+        $availableRooms = \App\Models\room::where('room_availability', 'disponible')->get()->map(function($room) {
+            if ($room->room_image) {
+                $room->image_url = asset('storage/' . $room->room_image);
+            }
+            return $room;
+        });
         return response()->json($availableRooms);
     }
 

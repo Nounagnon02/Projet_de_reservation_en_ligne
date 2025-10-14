@@ -20,6 +20,7 @@ export function Inscription() {
         datedeNaissance:'',
         lieudeNaissance: '',
         sexe: '',
+        country_code: '+229',
         numero_de_telephone: '',
         password1: '',
         email: '',
@@ -72,7 +73,7 @@ export function Inscription() {
     };
 
     const validatePhone = (phone) => {
-        const phoneRegex = /^[0-9]{8,15}$/;
+        const phoneRegex = /^[0-9]{8,12}$/;
         return phoneRegex.test(phone);
     };
 
@@ -165,9 +166,9 @@ export function Inscription() {
                 datedeNaissance: utilisateur.datedeNaissance?.trim(),
                 lieudeNaissance: utilisateur.lieudeNaissance?.trim(),
                 sexe: utilisateur.sexe?.trim(),
-                numero_de_telephone: utilisateur.numero_de_telephone.trim(),
+                numero_de_telephone: utilisateur.country_code + utilisateur.numero_de_telephone.trim(),
                 email: utilisateur.email?.trim() || null,
-                password1: utilisateur.password1, // Renommer en password pour correspondre peut-être au back
+                password1: utilisateur.password1,
                 role: utilisateur.role,
                 identifiant: utilisateur.identifiant
             };
@@ -327,16 +328,39 @@ export function Inscription() {
                 
 
                 <div className="toust">
-                    <input
-                        type="tel"
-                        className="tous"
-                        name="numero_de_telephone"
-                        value={utilisateur.numero_de_telephone}
-                        onChange={handleChange}
-                        placeholder="Numéro de téléphone *"
-                        disabled={isLoading}
-                        required
-                    />
+                    <div style={{display: 'flex', gap: '10px'}}>
+                        <select
+                            name="country_code"
+                            className="tous"
+                            value={utilisateur.country_code}
+                            onChange={handleChange}
+                            disabled={isLoading}
+                            style={{width: '120px'}}
+                            required
+                        >
+                            <option value="+229">🇧🇯 +229</option>
+                            <option value="+33">🇫🇷 +33</option>
+                            <option value="+1">🇺🇸 +1</option>
+                            <option value="+44">🇬🇧 +44</option>
+                            <option value="+225">🇨🇮 +225</option>
+                            <option value="+226">🇧🇫 +226</option>
+                            <option value="+227">🇳🇪 +227</option>
+                            <option value="+228">🇹🇬 +228</option>
+                            <option value="+221">🇸🇳 +221</option>
+                            <option value="+223">🇲🇱 +223</option>
+                        </select>
+                        <input
+                            type="tel"
+                            className="tous"
+                            name="numero_de_telephone"
+                            value={utilisateur.numero_de_telephone}
+                            onChange={handleChange}
+                            placeholder="Numéro de téléphone *"
+                            disabled={isLoading}
+                            style={{flex: 1}}
+                            required
+                        />
+                    </div>
                 </div>
 
                 <div className="toust password-field">

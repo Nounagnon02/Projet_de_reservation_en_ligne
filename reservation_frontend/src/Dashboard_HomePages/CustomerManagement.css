@@ -1,0 +1,97 @@
+.customer-management {
+  padding: 20px;
+}
+
+.search-bar {
+  margin-bottom: 20px;
+}
+
+.search-bar input {
+  width: 100%;
+  max-width: 500px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.customers-table {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+.top-customers {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.top-customers h3 {
+  margin-top: 0;
+}
+
+.top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.top-item .rank {
+  font-weight: bold;
+  color: #007bff;
+  margin-right: 15px;
+  min-width: 30px;
+}
+
+.top-item .name {
+  flex: 1;
+}
+
+.top-item .count {
+  color: #666;
+  font-size: 14px;
+}
+
+.customer-info,
+.customer-stats {
+  margin-bottom: 20px;
+}
+
+.customer-info p,
+.customer-stats p {
+  margin: 8px 0;
+}
+
+.customer-bookings {
+  margin-top: 20px;
+}
+
+.customer-bookings table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.customer-bookings th,
+.customer-bookings td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.customer-bookings th {
+  background: #f8f9fa;
+  font-weight: 600;
+}
