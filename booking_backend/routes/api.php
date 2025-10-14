@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RoomsController;
+use App\Http\Controllers\PaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,4 +70,11 @@ Route::middleware('auth:sanctum')->put('/me', [\App\Http\Controllers\CustomersCo
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
+});
+
+Route::prefix('payment')->group(function () {
+    Route::post('/create', [\App\Http\Controllers\PaymentController::class, 'createPayment']);
+    Route::post('/check-status', [\App\Http\Controllers\PaymentController::class, 'checkPaymentStatus']);
+    Route::get('/callback', [\App\Http\Controllers\PaymentController::class, 'callback'])->name('payment.callback');
+    Route::post('/webhook', [\App\Http\Controllers\PaymentController::class, 'webhook'])->name('payment.webhook');
 });
