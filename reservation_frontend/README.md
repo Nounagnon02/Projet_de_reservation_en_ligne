@@ -1,70 +1,70 @@
-# Getting Started with Create React App
+# Frontend de Réservation d'Hôtel (React)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Ce projet est l'interface utilisateur web pour le système de réservation d'hôtel. Il permet aux clients de consulter les chambres disponibles, de faire des réservations et de payer en ligne. Il est construit avec React et communique avec l'API backend Laravel.
 
-## Available Scripts
+## 🛠️ Technologies Utilisées
 
-In the project directory, you can run:
+- **Bibliothèque**: React 18
+- **Routage**: React Router
+- **Client HTTP**: Axios
+- **Styles**: CSS3 pur (ou le nom de la bibliothèque CSS si vous en utilisez une)
 
-### `npm start`
+## 🚀 Démarrage Rapide
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### 1. Prérequis
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- Node.js >= 16.x
+- npm (ou yarn)
 
-### `npm test`
+### 2. Installation
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+1.  **Naviguez dans le répertoire** `reservation_frontend`:
+    ```bash
+    cd reservation_frontend
+    ```
 
-### `npm run build`
+2.  **Installez les dépendances** Node.js:
+    ```bash
+    npm install
+    ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+3.  **Créez un fichier d'environnement**:
+    ```bash
+    cp .env.example .env
+    ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+4.  **Configurez l'URL de l'API** dans votre fichier `.env`. Assurez-vous que le backend Laravel est en cours d'exécution et accessible à cette adresse.
+    ```env
+    REACT_APP_API_URL=http://localhost:8000/api
+    ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 3. Démarrer le serveur de développement
 
-### `npm run eject`
+Pour lancer l'application en mode développement:
+```bash
+npm start
+```
+L'application sera accessible à l'adresse `http://localhost:3000`. Le rechargement à chaud est activé, ce qui signifie que les modifications du code seront visibles instantanément dans le navigateur.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## ✨ Fonctionnalités Principales
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- Consultation de la liste des chambres et de leurs détails.
+- Vérification de la disponibilité des chambres en temps réel.
+- Processus de réservation en plusieurs étapes.
+- Intégration du paiement sécurisé via FedaPay.
+- Espace client pour consulter l'historique des réservations.
+- Inscription et connexion des clients.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 🔗 Communication avec l'API
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Ce projet frontend dépend entièrement de l'API backend (`booking_backend`). Assurez-vous que le serveur backend est en cours d'exécution avant de lancer le frontend. Toutes les requêtes réseau sont gérées via Axios.
 
-## Learn More
+## 🐛 Dépannage
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- **Erreur "API not available" ou "Network Error"**:
+  1.  Vérifiez que le backend Laravel est bien démarré.
+  2.  Assurez-vous que l'URL `REACT_APP_API_URL` dans le fichier `.env` est correcte et accessible depuis votre navigateur.
+  3.  Vérifiez la console du navigateur (F12) pour des erreurs CORS ou d'autres problèmes réseau.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Problèmes de dépendances**:
+  - Supprimez le dossier `node_modules` et le fichier `package-lock.json`, puis relancez `npm install`.
