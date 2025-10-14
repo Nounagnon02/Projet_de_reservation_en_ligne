@@ -15,7 +15,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-    $schedule->command('rooms:update-availability')->everyFiveMinutes();
+        $schedule->command('rooms:update-availability')->everyFiveMinutes();
+        $schedule->command('subscriptions:check-expired')->daily();
     }
 
     /**

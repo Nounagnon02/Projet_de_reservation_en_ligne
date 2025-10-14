@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RoomsController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\TenantController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,11 +18,45 @@ use App\Http\Controllers\PaymentController;
 |
 */
 
+// Routes Tenant (Multi-Tenant)
+Route::prefix('tenant')->group(function () {
+    Route::post('/register', [TenantController::class, 'register']);
+    Route::post('/login', [TenantController::class, 'login']);
+    Route::get('/current', [TenantController::class, 'current']);
+    Route::middleware('auth:sanctum')->put('/update', [TenantController::class, 'update']);
+});
+
+// Routes Paiement Abonnements
+Route::prefix('subscription')->group(function () {
+    Route::post('/payment/create', [\App\Http\Controllers\SubscriptionPaymentController::class, 'createPayment']);
+    Route::get('/payment/callback', [\App\Http\Controllers\SubscriptionPaymentController::class, 'callback'])->name('subscription.callback');
+    Route::post('/payment/webhook', [\App\Http\Controllers\SubscriptionPaymentController::class, 'webhook']);
+    Route::post('/{tenantId}/renew', [\App\Http\Controllers\SubscriptionPaymentController::class, 'renew']);
+});
+
+// Routes Onboarding
+Route::prefix('onboarding')->group(function () {
+    Route::post('/check-subdomain', [\App\Http\Controllers\OnboardingController::class, 'checkSubdomain']);
+    Route::post('/setup', [\App\Http\Controllers\OnboardingController::class, 'setupTenant']);
+    Route::post('/rooms', [\App\Http\Controllers\OnboardingController::class, 'addInitialRooms']);
+    Route::post('/users', [\App\Http\Controllers\OnboardingController::class, 'addInitialUsers']);
+    Route::post('/complete', [\App\Http\Controllers\OnboardingController::class, 'completeOnboarding']);
+});
+
+// Routes Super Admin
+Route::prefix('super-admin')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\SuperAdminController::class, 'dashboard']);
+    Route::get('/tenants', [\App\Http\Controllers\SuperAdminController::class, 'listTenants']);
+    Route::get('/tenants/{id}', [\App\Http\Controllers\SuperAdminController::class, 'showTenant']);
+    Route::post('/tenants/{id}/toggle-status', [\App\Http\Controllers\SuperAdminController::class, 'toggleStatus']);
+    Route::put('/tenants/{id}/change-plan', [\App\Http\Controllers\SuperAdminController::class, 'changePlan']);
+    Route::delete('/tenants/{id}', [\App\Http\Controllers\SuperAdminController::class, 'deleteTenant']);
+    Route::get('/statistics', [\App\Http\Controllers\SuperAdminController::class, 'statistics']);
+});
+
 Route::post('/inscription', [AuthController::class, 'inscription']);
 
 Route::post('/connexion', [AuthController::class, 'connexion']);
-
-Route::post('/rooms/register', [RoomsController::class, 'registerRoom']);
 
 //rooms
 Route::prefix('/rooms')->group(function () {

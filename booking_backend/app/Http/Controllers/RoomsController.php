@@ -29,7 +29,8 @@ class RoomsController extends Controller
                 'room_type' => 'required|string',
                 'room_price' => 'required|numeric|min:0',
                 'room_description' => 'nullable|string|max:1000',
-                'room_image' => 'required|file|image|mimes:jpeg,png,jpg|max:5120'
+                'room_image' => 'required|file|image|mimes:jpeg,png,jpg|max:5120',
+                'tenant_id' => 'nullable|exists:tenants,id'
             ]);
 
             // Vérification du dossier de stockage
@@ -214,13 +215,20 @@ class RoomsController extends Controller
     }
 
     // Method to get all rooms
-    public function index()
+    public function index(Request $request)
     {
         try {
             // Mettre à jour la disponibilité avant de retourner les chambres
             Artisan::call('rooms:update-availability');
 
-            $rooms = \App\Models\room::all()->map(function($room) {
+            $query = \App\Models\room::query();
+            
+            // Filtrer par tenant_id si fourni
+            if ($request->has('tenant_id')) {
+                $query->where('tenant_id', $request->tenant_id);
+            }
+
+            $rooms = $query->get()->map(function($room) {
                 if ($room->room_image) {
                     $room->image_url = asset('storage/' . $room->room_image);
                 }
@@ -232,13 +240,19 @@ class RoomsController extends Controller
         }
     }
 
-    public function countRooms()
+    public function countRooms(Request $request)
     {
-        $total = \App\Models\room::count();
-        $occupied = \App\Models\room::where('room_availability', 'occupée')->count();
-        $available = \App\Models\room::where('room_availability', 'disponible')->count();
-        $reserved = \App\Models\room::where('room_availability', 'réservée')->count();
-        $maintenance = \App\Models\room::where('room_availability', 'maintenance')->count();
+        $query = \App\Models\room::query();
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        $total = (clone $query)->count();
+        $occupied = (clone $query)->where('room_availability', 'occupée')->count();
+        $available = (clone $query)->where('room_availability', 'disponible')->count();
+        $reserved = (clone $query)->where('room_availability', 'réservée')->count();
+        $maintenance = (clone $query)->where('room_availability', 'maintenance')->count();
         $tauxOccupation = $total > 0 ? round(($occupied / $total) * 100, 2) : 0;
 
         return response()->json([
@@ -276,9 +290,15 @@ class RoomsController extends Controller
         ]);
     }
     // methode to get a room by availability
-    public function getAvailableRooms()
+    public function getAvailableRooms(Request $request)
     {
-        $availableRooms = \App\Models\room::where('room_availability', 'disponible')->get()->map(function($room) {
+        $query = \App\Models\room::where('room_availability', 'disponible');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        $availableRooms = $query->get()->map(function($room) {
             if ($room->room_image) {
                 $room->image_url = asset('storage/' . $room->room_image);
             }
@@ -287,48 +307,81 @@ class RoomsController extends Controller
         return response()->json($availableRooms);
     }
 
-    public function countAvailableRooms()
+    public function countAvailableRooms(Request $request)
     {
-        $availableRooms = \App\Models\room::where('room_availability', 'disponible')->count();
-        return response()->json($availableRooms);
+        $query = \App\Models\room::where('room_availability', 'disponible');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        return response()->json($query->count());
     }
 
-    public function getBusyRooms()
+    public function getBusyRooms(Request $request)
     {
-        $busyRooms = \App\Models\room::where('room_availability', 'occupée')->get();
-        return response()->json($busyRooms);
+        $query = \App\Models\room::where('room_availability', 'occupée');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        return response()->json($query->get());
     }
 
-    public function countBusyRooms()
+    public function countBusyRooms(Request $request)
     {
-        $busyRooms = \App\Models\room::where('room_availability', 'occupée')->count();
-        return response()->json($busyRooms);
+        $query = \App\Models\room::where('room_availability', 'occupée');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        return response()->json($query->count());
     }
 
-    public function getBookedRooms()
+    public function getBookedRooms(Request $request)
     {
-        $bookedRooms = \App\Models\room::where('room_availability', 'réservée')->get();
-        return response()->json($bookedRooms);
+        $query = \App\Models\room::where('room_availability', 'réservée');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        return response()->json($query->get());
     }
 
-    public function countBookedRooms()
+    public function countBookedRooms(Request $request)
     {
-        $bookedRooms = \App\Models\room::where('room_availability', 'réservée')->count();
-        return response()->json($bookedRooms);
+        $query = \App\Models\room::where('room_availability', 'réservée');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        return response()->json($query->count());
     }
 
-    public function getMaintenanceRooms()
+    public function getMaintenanceRooms(Request $request)
     {
-        // CORRECTION: c'était 'réservée' au lieu de 'maintenance'
-        $maintenanceRooms = \App\Models\room::where('room_availability', 'maintenance')->get();
-        return response()->json($maintenanceRooms);
+        $query = \App\Models\room::where('room_availability', 'maintenance');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        return response()->json($query->get());
     }
 
-    public function countMaintenanceRooms()
+    public function countMaintenanceRooms(Request $request)
     {
-        // CORRECTION: c'était 'réservée' au lieu de 'maintenance'
-        $maintenanceRooms = \App\Models\room::where('room_availability', 'maintenance')->count();
-        return response()->json($maintenanceRooms);
+        $query = \App\Models\room::where('room_availability', 'maintenance');
+        
+        if ($request->has('tenant_id')) {
+            $query->where('tenant_id', $request->tenant_id);
+        }
+        
+        return response()->json($query->count());
     }
     // Method to get a room by ID
     public function show($id)

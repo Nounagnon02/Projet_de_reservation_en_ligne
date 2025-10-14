@@ -7,6 +7,11 @@ import ProtectedRoute from './ProtectedRoute';
 import AuthProvider from './AuthContext';
 import Homepage from './Dashboard_HomePages/home';
 import HotelDashboard from './Dashboard_HomePages/Admin';
+import TenantDashboard from './Dashboard_HomePages/TenantDashboard';
+import TenantRegister from './Pages/TenantRegister';
+import TenantRegisterEnhanced from './Pages/TenantRegisterEnhanced';
+import TenantLandingPage from './Pages/TenantLandingPage';
+import TenantLogin from './Pages/TenantLogin';
 
 function App() {
     return (
@@ -17,12 +22,18 @@ function App() {
                     <Route path="/inscription" element={<Inscription />} />
                     <Route path="/" element={<Homepage />} />
                     <Route path="/payment/success" element={<PaymentSuccess />} />
+                    
+                    {/* Routes Multi-Tenant */}
+                    <Route path="/tenant" element={<TenantLandingPage />} />
+                    <Route path="/tenant/register" element={<TenantRegisterEnhanced />} />
+                    <Route path="/tenant/login" element={<TenantLogin />} />
                                       
                     <Route path="/dashboard-promoteur" element={
                        <ProtectedRoute allowedRoles={['promoteur', 'admin']}>
                             <HotelDashboard />
                         </ProtectedRoute>
                     } />
+                    <Route path="/tenant/dashboard" element={<TenantDashboard />} />
                     <Route path="/dashboard-comptable" element={
                         <ProtectedRoute allowedRoles={['comptable']}>
                             <Connexion />

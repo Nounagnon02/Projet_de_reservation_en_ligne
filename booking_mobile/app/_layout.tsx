@@ -215,6 +215,15 @@ export default function RootLayout() {
             }} 
           />
           <Stack.Screen name="admin" options={{ headerShown: false }} />
+          <Stack.Screen 
+            name="tenant-register-enhanced" 
+            options={{ 
+              title: 'Créer votre hôtel',
+              headerStyle: { backgroundColor: '#667eea' },
+              headerTintColor: '#fff',
+              headerTitleStyle: { fontWeight: 'bold' }
+            }} 
+          />
           <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
         </Stack>
         <StatusBar style="auto" />

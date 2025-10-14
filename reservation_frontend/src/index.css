@@ -1,3 +1,8 @@
+:root {
+  --primary-color: #A0522D;
+  --secondary-color: #8B4513;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -10,4 +15,25 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+/* Utilisation des couleurs personnalisées */
+.btn-primary {
+  background: var(--primary-color) !important;
+}
+
+.btn-secondary {
+  background: var(--secondary-color) !important;
+}
+
+.text-primary {
+  color: var(--primary-color) !important;
+}
+
+.bg-primary {
+  background-color: var(--primary-color) !important;
+}
+
+.border-primary {
+  border-color: var(--primary-color) !important;
 }

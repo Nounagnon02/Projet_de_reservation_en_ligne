@@ -138,6 +138,27 @@ body {
   background-color: var(--color-gray-50);
 }
 
+.btn-logout {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: var(--primary-color, var(--color-primary));
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--border-radius);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: var(--font-size-sm);
+}
+
+.btn-logout:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  opacity: 0.9;
+}
+
 /* ===== SECTION STATISTIQUES ===== */
 .stats-section {
   margin-bottom: var(--spacing-xl);

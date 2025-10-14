@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Traits\BelongsToTenant;
 
 class room extends Model
 {
-    //
+    use BelongsToTenant;
+    
     protected $fillable = [
+        'tenant_id',
         'room_name',
         'room_number',
         'room_capacity',

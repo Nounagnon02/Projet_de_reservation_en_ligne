@@ -10,7 +10,7 @@ import BookingManagement from './BookingManagement';
 import CustomerManagement from './CustomerManagement';
 import AdvancedStatistics from './AdvancedStatistics';
 
-function RoomsRegister({ onClose }) {
+function RoomsRegister({ onClose, tenantId }) {
   const initialState = {
     room_name: '',
     room_number: '',
@@ -125,6 +125,11 @@ function RoomsRegister({ onClose }) {
       formData.append('room_type', room.room_type.trim());
       formData.append('room_price', room.room_price);
       formData.append('room_description', room.room_description.trim() || '');
+      
+      // Ajouter le tenant_id si fourni
+      if (tenantId) {
+        formData.append('tenant_id', tenantId);
+      }
       
       // Ajouter le fichier image
       if (room.room_image) {
@@ -539,7 +544,7 @@ function BookingRegister({ onClose }) {
   );
 }
 
-const HotelDashboard = () => {
+const HotelDashboard = ({ tenantData }) => {
   const navigate = useNavigate();
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -912,7 +917,7 @@ const HotelDashboard = () => {
                 &times;
               </button>
             </div>
-            <RoomsRegister onClose={() => setShowRoomForm(false)} />
+            <RoomsRegister onClose={() => setShowRoomForm(false)} tenantId={tenantData?.id} />
           </div>
         </div>
       )}
@@ -983,23 +988,7 @@ const HotelDashboard = () => {
           gap: 8px;
         }
 
-        .btn-logout {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 10px 20px;
-          background: #dc3545;
-          color: white;
-          border: none;
-          border-radius: 6px;
-          cursor: pointer;
-          font-weight: 500;
-          transition: all 0.2s;
-        }
 
-        .btn-logout:hover {
-          background: #c82333;
-        }
         
         .loading, .error-message {
           text-align: center;

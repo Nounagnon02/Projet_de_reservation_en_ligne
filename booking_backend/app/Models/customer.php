@@ -6,13 +6,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Sanctum\HasApiTokens;
 use App\Models\room;
+use App\Models\Traits\BelongsToTenant;
 
 
 class customer extends Model
 {
-    use HasApiTokens;
-    //
+    use HasApiTokens, BelongsToTenant;
+    
     protected $fillable = [
+        'tenant_id',
         'role',
         'firstname',
         'lastname',
