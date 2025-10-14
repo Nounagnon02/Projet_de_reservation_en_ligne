@@ -1,0 +1,510 @@
+/* InscriptionE.css - Style épuré et moderne pour l'inscription */
+
+/* Variables CSS pour une maintenance facile */
+:root {
+  --primary-brown: #8B4513;
+  --light-brown: #D2B48C;
+  --dark-brown: #5D2F07;
+  --warm-brown: #A0522D;
+  --cream-white: #FFF8DC;
+  --pure-white: #FFFFFF;
+  --soft-gray: #F5F5F5;
+  --border-color: #E6E6E6;
+  --error-color: #DC3545;
+  --success-color: #28A745;
+  --shadow-light: rgba(139, 69, 19, 0.1);
+  --shadow-medium: rgba(139, 69, 19, 0.2);
+  --transition: all 0.3s ease;
+}
+
+/* Reset et base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, var(--cream-white) 0%, var(--light-brown) 100%);
+  min-height: 100vh;
+  color: var(--dark-brown);
+}
+
+/* Container principal */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(210, 180, 140, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(139, 69, 19, 0.05) 0%, transparent 50%);
+}
+
+/* Formulaire principal */
+.corps {
+  background: var(--pure-white);
+  padding: 45px 40px;
+  border-radius: 20px;
+  box-shadow: 
+    0 15px 35px var(--shadow-light),
+    0 6px 15px var(--shadow-medium);
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(139, 69, 19, 0.1);
+  animation: fadeInUp 0.6s ease;
+}
+
+.corps::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-brown), var(--warm-brown));
+  border-radius: 0 0 4px 4px;
+}
+
+/* Titre */
+.H2 {
+  text-align: center;
+  color: var(--dark-brown);
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 35px;
+  letter-spacing: -0.5px;
+  position: relative;
+}
+
+.H2::after {
+  content: '';
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--light-brown), transparent);
+}
+
+/* Messages d'erreur et de succès */
+.error, .success {
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  animation: slideIn 0.3s ease;
+  line-height: 1.4;
+}
+
+.error {
+  background: rgba(220, 53, 69, 0.1);
+  color: var(--error-color);
+  border: 1px solid rgba(220, 53, 69, 0.2);
+}
+
+.success {
+  background: rgba(40, 167, 69, 0.1);
+  color: var(--success-color);
+  border: 1px solid rgba(40, 167, 69, 0.2);
+}
+
+/* Conteneurs d'inputs */
+.toust {
+  margin-bottom: 22px;
+  position: relative;
+}
+
+.password-field {
+  position: relative;
+}
+
+/* Styles des inputs et select */
+.tous {
+  width: 100%;
+  padding: 18px 20px;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  font-size: 16px;
+  transition: var(--transition);
+  background: var(--soft-gray);
+  color: var(--dark-brown);
+  font-weight: 400;
+  font-family: inherit;
+}
+
+.tous:focus {
+  outline: none;
+  border-color: var(--primary-brown);
+  background: var(--pure-white);
+  box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+  transform: translateY(-1px);
+}
+
+.tous:disabled {
+  background: #F8F9FA;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.tous::placeholder {
+  color: #999;
+  font-weight: 400;
+}
+
+/* Styles spécifiques pour les select */
+select.tous {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B4513' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 20px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 45px;
+}
+
+select.tous:focus {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235D2F07' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+}
+
+/* Styles pour les inputs de type date */
+input[type="date"].tous {
+  position: relative;
+}
+
+input[type="date"].tous::-webkit-calendar-picker-indicator {
+  color: var(--primary-brown);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* Input de mot de passe */
+.password-input {
+  padding-right: 60px;
+}
+
+/* Bouton de visibilité du mot de passe */
+.password-toggle {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  color: var(--warm-brown);
+  transition: var(--transition);
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle:hover {
+  background: rgba(139, 69, 19, 0.1);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.password-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Informations du formulaire */
+.form-info {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.form-info small {
+  color: #666;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Bouton principal */
+.bi {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--primary-brown) 0%, var(--warm-brown) 100%);
+  color: var(--pure-white);
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 15px;
+  position: relative;
+  overflow: hidden;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bi::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.bi:hover::before {
+  left: 100%;
+}
+
+.bi:hover {
+  transform: translateY(-3px);
+  box-shadow: 
+    0 10px 30px rgba(139, 69, 19, 0.3),
+    0 5px 15px rgba(139, 69, 19, 0.2);
+}
+
+.bi:active {
+  transform: translateY(0);
+}
+
+.bi:disabled {
+  background: #CCC;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Liens du formulaire */
+.form-links {
+  margin-top: 30px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--primary-brown);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  transition: var(--transition);
+  padding: 10px;
+  border-radius: 8px;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+}
+
+.link-button:hover {
+  color: var(--dark-brown);
+  text-decoration-color: var(--primary-brown);
+  background: rgba(139, 69, 19, 0.05);
+}
+
+.link-button:disabled {
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 30px 15px;
+  }
+  
+  .corps {
+    padding: 35px 30px;
+    margin: 0;
+    border-radius: 16px;
+  }
+  
+  .H2 {
+    font-size: 28px;
+    margin-bottom: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 20px 10px;
+  }
+  
+  .corps {
+    padding: 30px 25px;
+    border-radius: 12px;
+  }
+  
+  .H2 {
+    font-size: 24px;
+    margin-bottom: 25px;
+  }
+  
+  .tous {
+    padding: 16px 18px;
+    font-size: 16px;
+  }
+  
+  .bi {
+    padding: 16px;
+    font-size: 16px;
+  }
+  
+  .password-input {
+    padding-right: 55px;
+  }
+  
+  .password-toggle {
+    right: 15px;
+    font-size: 18px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 320px) {
+  .corps {
+    padding: 25px 20px;
+  }
+  
+  .H2 {
+    font-size: 22px;
+  }
+  
+  .tous {
+    padding: 14px 16px;
+  }
+}
+
+/* États de focus améliorés pour l'accessibilité */
+.tous:focus-visible,
+.bi:focus-visible,
+.password-toggle:focus-visible,
+.link-button:focus-visible {
+  outline: 2px solid var(--primary-brown);
+  outline-offset: 2px;
+}
+
+/* Animation de chargement pour le bouton */
+.bi:disabled::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 2px solid transparent;
+  border-top: 2px solid var(--pure-white);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Amélioration du contraste pour l'accessibilité */
+@media (prefers-contrast: high) {
+  :root {
+    --border-color: #999;
+    --soft-gray: #F0F0F0;
+  }
+  
+  .tous {
+    border-width: 2px;
+  }
+}
+
+/* Support pour le mode sombre préféré */
+@media (prefers-color-scheme: dark) {
+  body {
+    background: linear-gradient(135deg, #2C1810 0%, #3D2817 100%);
+  }
+  
+  .corps {
+    background: #1A1A1A;
+    border-color: rgba(139, 69, 19, 0.3);
+  }
+  
+  .H2 {
+    color: var(--cream-white);
+  }
+  
+  .tous {
+    background: #2A2A2A;
+    color: var(--cream-white);
+    border-color: #444;
+  }
+  
+  .tous:focus {
+    background: #333;
+  }
+  
+  .tous::placeholder {
+    color: #AAA;
+  }
+}
+
+/* Animation d'entrée progressive pour les champs */
+.toust {
+  animation: slideInLeft 0.4s ease forwards;
+  opacity: 0;
+}
+
+.toust:nth-child(1) { animation-delay: 0.1s; }
+.toust:nth-child(2) { animation-delay: 0.2s; }
+.toust:nth-child(3) { animation-delay: 0.3s; }
+.toust:nth-child(4) { animation-delay: 0.4s; }
+.toust:nth-child(5) { animation-delay: 0.5s; }
+.toust:nth-child(6) { animation-delay: 0.6s; }
+.toust:nth-child(7) { animation-delay: 0.7s; }
+.toust:nth-child(8) { animation-delay: 0.8s; }
+.toust:nth-child(9) { animation-delay: 0.9s; }
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
