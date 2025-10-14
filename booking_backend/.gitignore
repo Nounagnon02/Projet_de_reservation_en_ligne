@@ -5,7 +5,8 @@
 /storage/*.key
 /vendor
 .env
-/Documents_explicatifs
+/Documents_explicatifs1
+/Documents_explicatifs2
 .env.backup
 .env.production
 .phpunit.result.cache
